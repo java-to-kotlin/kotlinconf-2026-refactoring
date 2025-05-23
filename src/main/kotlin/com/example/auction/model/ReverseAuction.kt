@@ -30,13 +30,12 @@ class ReverseAuction(
 ) {
     override val rules = Reverse
     
-    override fun decideWinner(): AuctionWinner? {
-        return bids
-            .filter { it.amount >= reserve }
-            .groupBy { it.amount }
-            .values
-            .mapNotNull { it.singleOrNull() }
+    override fun decideWinner(): AuctionWinner? =
+        bids.filter { it.amount >= reserve }
+            .uniqueBy { it.amount }
             .minByOrNull { it.amount }
             ?.toWinner()
-    }
 }
+
+private fun <T, U> List<T>.uniqueBy(f: (T) -> U) =
+    groupBy(f).values.mapNotNull { it.singleOrNull() }
