@@ -13,15 +13,15 @@ import java.math.RoundingMode.UP
 import java.util.Currency
 
 abstract class Auction(
-    var seller: UserId,
-    var description: String,
-    var currency: Currency,
-    var reserve: MonetaryAmount,
-    var commission: MonetaryAmount,
-    var chargePerBid: MonetaryAmount,
-    var id: AuctionId,
+    val seller: UserId,
+    val description: String,
+    val currency: Currency,
+    val reserve: MonetaryAmount,
+    val commission: MonetaryAmount,
+    val chargePerBid: MonetaryAmount,
+    val id: AuctionId,
     var state: AuctionState,
-    var bids: MutableList<Bid>,
+    val bids: MutableList<Bid>,
     var winner: AuctionWinner?
 ) {
     abstract val rules: AuctionRules
