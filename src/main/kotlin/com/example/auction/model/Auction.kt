@@ -12,7 +12,7 @@ import java.math.RoundingMode.DOWN
 import java.math.RoundingMode.UP
 import java.util.Currency
 
-abstract class Auction(
+class Auction(
     val seller: UserId,
     val description: String,
     val currency: Currency,
@@ -22,9 +22,9 @@ abstract class Auction(
     val id: AuctionId,
     var state: AuctionState,
     val bids: MutableList<Bid>,
-    var winner: AuctionWinner?
+    var winner: AuctionWinner?,
+    val rules: AuctionRules
 ) {
-    abstract val rules: AuctionRules
     
     fun placeBid(buyer: UserId, bid: Money) {
         if (buyer == seller) {
@@ -49,10 +49,8 @@ abstract class Auction(
         }
         
         state = closed
-        winner = decideWinner()
+        winner = rules.decideWinner(this)
     }
-    
-    fun decideWinner() = rules.decideWinner(this)
     
     fun settled() {
         if (state != closed) {

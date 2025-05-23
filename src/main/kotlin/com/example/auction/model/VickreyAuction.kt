@@ -5,18 +5,15 @@ import com.example.auction.model.AuctionState.open
 import com.example.pii.UserId
 import java.util.Currency
 
-class VickreyAuction(
+fun VickreyAuction(
     seller: UserId,
     description: String,
     currency: Currency,
     reserve: MonetaryAmount,
     commission: MonetaryAmount = MonetaryAmount.ZERO,
     chargePerBid: MonetaryAmount = MonetaryAmount.ZERO,
-    id: AuctionId,
-    bids: MutableList<Bid> = mutableListOf(),
-    state: AuctionState = open,
-    winner: AuctionWinner? = null
-) : Auction(
+    id: AuctionId
+) = Auction(
     seller = seller,
     description = description,
     currency = currency,
@@ -24,12 +21,11 @@ class VickreyAuction(
     commission = commission,
     chargePerBid = chargePerBid,
     id = id,
-    state = state,
-    bids = bids,
-    winner = winner
-) {
-    override val rules = Vickrey
-}
+    state = open,
+    bids = mutableListOf(),
+    winner = null,
+    rules = Vickrey
+)
 
 fun vickreyAuctionWinner(auction: Auction): AuctionWinner? {
     return auction.bids

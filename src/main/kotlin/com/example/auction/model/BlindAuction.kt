@@ -5,7 +5,7 @@ import com.example.auction.model.AuctionState.open
 import com.example.pii.UserId
 import java.util.Currency
 
-class BlindAuction(
+fun BlindAuction(
     seller: UserId,
     description: String,
     currency: Currency,
@@ -13,10 +13,7 @@ class BlindAuction(
     commission: MonetaryAmount = MonetaryAmount.ZERO,
     chargePerBid: MonetaryAmount = MonetaryAmount.ZERO,
     id: AuctionId,
-    bids: MutableList<Bid> = mutableListOf(),
-    state: AuctionState = open,
-    winner: AuctionWinner? = null
-) : Auction(
+) = Auction(
     seller = seller,
     description = description,
     currency = currency,
@@ -24,12 +21,11 @@ class BlindAuction(
     commission = commission,
     chargePerBid = chargePerBid,
     id = id,
-    state = state,
-    bids = bids,
-    winner = winner
-) {
-    override val rules = Blind
-}
+    state = open,
+    bids = mutableListOf(),
+    winner = null,
+    rules = Blind
+)
 
 fun blindAuctionWinner(auction: Auction) =
     auction.bids
