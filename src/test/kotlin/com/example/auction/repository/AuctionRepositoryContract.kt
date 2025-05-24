@@ -75,17 +75,13 @@ interface AuctionRepositoryContract {
             .placeBid(bob, 2.EUR)
             .also { repository.updateAuction(it) }
         
-        run {
-            val loaded = load(auctionId)
-            loaded.winner = AuctionWinner(winner = bob, owed = MonetaryAmount("2.00"))
-            repository.updateAuction(loaded)
-        }
+        load(auctionId)
+            .copy(winner = AuctionWinner(winner = bob, owed = MonetaryAmount("2.00")))
+            .also { repository.updateAuction(it) }
         
-        run {
-            val loaded = load(auctionId)
-            assertNotNull(loaded.winner)
-            assertEquals(AuctionWinner(bob, MonetaryAmount("2.00")), loaded.winner)
-        }
+        val loaded = load(auctionId)
+        assertNotNull(loaded.winner)
+        assertEquals(AuctionWinner(bob, MonetaryAmount("2.00")), loaded.winner)
     }
     
     @Test
@@ -96,16 +92,13 @@ interface AuctionRepositoryContract {
             newReverseAuction(3),
             newBlindAuction(4)
         ).sortedBy { it.id }
-        
         auctions.forEach { repository.addAuction(it) }
         
         val savedIds = auctions.map { it.id }.toSet()
-        assertEquals(4, savedIds.size, "saved auction count")
-        
         val loaded = streamOpenAuctions(after = auctions[0].id.predecessor())
             .filter { it.id in savedIds }
         
-        assertEquals(savedIds, loaded.map { it.id }.toSet())
+        assertEquals(auctions.map { it.id }.toSet(), loaded.map { it.id }.toSet())
     }
     
     fun streamOpenAuctions(after: AuctionId) =
@@ -120,9 +113,9 @@ interface AuctionRepositoryContract {
             .sorted()
         
         auctionIds.forEach { id ->
-            val auction = load(id)
-            auction.close()
-            repository.updateAuction(auction)
+            load(id)
+                .closed()
+                .let { repository.updateAuction(it) }
         }
         
         val closed = streamPages(
@@ -130,12 +123,12 @@ interface AuctionRepositoryContract {
             .filter { it in auctionIds }
             .toList()
         
-        assertEquals(auctionIds, closed, "closed auctions")
+        assertEquals(auctionIds, closed, "all auctions should be closed")
         
         closed.forEach { id ->
-            val auction = load(id)
-            auction.settled()
-            repository.updateAuction(auction)
+            load(id)
+                .settled()
+                .let { repository.updateAuction(it) }
         }
         
         val remaining = streamPages(

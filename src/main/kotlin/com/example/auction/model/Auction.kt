@@ -2,6 +2,7 @@ package com.example.auction.model
 
 import com.example.auction.model.AuctionState.closed
 import com.example.auction.model.AuctionState.open
+import com.example.auction.model.AuctionState.settled
 import com.example.auction.model.MonetaryAmount.Companion.ZERO
 import com.example.pii.UserId
 import com.example.settlement.Charge
@@ -20,12 +21,11 @@ data class Auction(
     val commission: MonetaryAmount,
     val chargePerBid: MonetaryAmount,
     val id: AuctionId,
-    var state: AuctionState,
+    val state: AuctionState,
     val bids: List<Bid>,
-    var winner: AuctionWinner?,
+    val winner: AuctionWinner?,
     val rules: AuctionRules
 ) {
-    
     fun placeBid(buyer: UserId, bid: Money): Auction {
         if (buyer == seller) {
             throw BadRequestException("shill bidding detected by $seller")
@@ -43,21 +43,20 @@ data class Auction(
         return copy(bids = bids + Bid(buyer, bid.amount))
     }
     
-    fun close() {
+    fun closed(): Auction {
         if (state != open) {
             throw WrongStateException("auction $id not open")
         }
         
-        state = closed
-        winner = rules.decideWinner(this)
+        return copy(state = closed, winner = rules.decideWinner(this))
     }
     
-    fun settled() {
-        if (state != closed) {
+    fun settled(): Auction {
+        if (state == open) {
             throw WrongStateException("auction $id not closed")
         }
         
-        state = AuctionState.settled
+        return copy(state = settled)
     }
     
     fun settlement(): SettlementInstruction? {
@@ -100,10 +99,6 @@ data class Auction(
             ),
             charges = commissionCharges + bidCharges
         )
-    }
-    
-    override fun toString(): String {
-        return "${this::class.simpleName}(seller=$seller, description='$description', currency=$currency, reserve=$reserve, commission=$commission, chargePerBid=$chargePerBid, id=$id, state=$state, rules=$rules, winner=$winner)"
     }
 }
 

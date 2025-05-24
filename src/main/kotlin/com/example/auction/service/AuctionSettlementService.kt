@@ -21,20 +21,18 @@ class AuctionSettlementService(
             lastAuctionId = settleAuctions(batchSize, after = lastAuctionId)
         }
     }
-
+    
     fun settleAuctions(batchSize: Int, after: AuctionId = AuctionId.NONE): AuctionId? {
         val batch = repository.listForSettlement(batchSize, after = after)
-
+        
         for (id in batch) {
             val auction = repository.getAuction(id) ?: continue
             val instruction = auction.settlement() ?: continue
-
-            settlement.settle(instruction)
-            auction.settled()
             
-            repository.updateAuction(auction)
+            settlement.settle(instruction)
+            repository.updateAuction(auction.settled())
         }
-
+        
         return batch.lastOrNull()
     }
 }

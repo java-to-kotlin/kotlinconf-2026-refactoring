@@ -130,9 +130,8 @@ class AuctionServiceImpl(
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
         val auction = loadAuction(auctionId)
-        
-        auction.close()
-        repository.updateAuction(auction)
+            .closed()
+            .also { repository.updateAuction(it) }
         
         return when (val result = auction.winner) {
             null -> Passed

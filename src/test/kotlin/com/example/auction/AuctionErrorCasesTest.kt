@@ -31,13 +31,10 @@ class AuctionErrorCasesTest {
             description = "the-auction",
             currency = EUR,
             reserve = MonetaryAmount("100.00")
-        )
-        
-        a.close()
-        a.settled()
+        ).closed().settled()
         
         assertFailsWith<WrongStateException> {
-            a.close()
+            a.closed()
         }
     }
 }
