@@ -122,10 +122,9 @@ class AuctionServiceImpl(
             throw BadRequestException("invalid user id ${bid.buyer}")
         }
         
-        val auction = loadAuction(auctionId)
-        auction.placeBid(bid.buyer, bid.amount)
-        
-        repository.updateAuction(auction)
+        loadAuction(auctionId)
+            .placeBid(bid.buyer, bid.amount)
+            .also { repository.updateAuction(it) }
     }
     
     @ApiTransaction

@@ -46,11 +46,12 @@ interface AuctionRepositoryContract {
     @Test
     fun `adding bids`() {
         val auction = newBlindAuction()
-        repository.addAuction(auction)
+            .also { repository.addAuction(it) }
         
-        auction.placeBid(alice, 1.EUR)
-        auction.placeBid(bob, 2.EUR)
-        repository.updateAuction(auction)
+        load(auction.id)
+            .placeBid(alice, 1.EUR)
+            .placeBid(bob, 2.EUR)
+            .also { repository.updateAuction(it) }
         
         val loaded = repository.getAuction(auction.id)
             ?: fail("could not reload auction ${auction.id}")
@@ -65,12 +66,14 @@ interface AuctionRepositoryContract {
     @Test
     fun `saving and loading the winner`() {
         val auction = newBlindAuction()
-        repository.addAuction(auction)
+            .also { repository.addAuction(it) }
+        
         val auctionId = auction.id
         
-        auction.placeBid(alice, 1.EUR)
-        auction.placeBid(bob, 2.EUR)
-        repository.updateAuction(auction)
+        load(auction.id)
+            .placeBid(alice, 1.EUR)
+            .placeBid(bob, 2.EUR)
+            .also { repository.updateAuction(it) }
         
         run {
             val loaded = load(auctionId)

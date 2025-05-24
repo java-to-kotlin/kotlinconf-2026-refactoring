@@ -18,8 +18,7 @@ class InMemoryAuctionRepository : AuctionRepository {
         auctions[id]
     
     override fun updateAuction(auction: Auction) {
-        // TODO: ask Nat if I can delete this line. It doesn't seem needed because we mutate the auction
-        // auctions[auction.id] = auction
+        auctions[auction.id] = auction
     }
     
     override fun listOpenAuctions(count: Int, after: AuctionId) =

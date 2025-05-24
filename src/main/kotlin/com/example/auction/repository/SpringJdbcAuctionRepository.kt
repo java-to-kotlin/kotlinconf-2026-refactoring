@@ -202,7 +202,7 @@ private fun ResultSet.toBid(): Bid {
     )
 }
 
-private fun ResultSet.toAuction(bids: MutableList<Bid>): Auction {
+private fun ResultSet.toAuction(bids: List<Bid>): Auction {
     val currency = Currency.getInstance(getString("CURRENCY"))
     val rules = AuctionRules.valueOf(getString("RULES"))
     val winnerIdValue = getString("WINNER")

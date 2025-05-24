@@ -12,7 +12,7 @@ import java.math.RoundingMode.DOWN
 import java.math.RoundingMode.UP
 import java.util.Currency
 
-class Auction(
+data class Auction(
     val seller: UserId,
     val description: String,
     val currency: Currency,
@@ -21,12 +21,12 @@ class Auction(
     val chargePerBid: MonetaryAmount,
     val id: AuctionId,
     var state: AuctionState,
-    val bids: MutableList<Bid>,
+    val bids: List<Bid>,
     var winner: AuctionWinner?,
     val rules: AuctionRules
 ) {
     
-    fun placeBid(buyer: UserId, bid: Money) {
+    fun placeBid(buyer: UserId, bid: Money): Auction {
         if (buyer == seller) {
             throw BadRequestException("shill bidding detected by $seller")
         }
@@ -40,7 +40,7 @@ class Auction(
             throw WrongStateException("auction $id is closed")
         }
         
-        bids.add(Bid(buyer, bid.amount))
+        return copy(bids = bids + Bid(buyer, bid.amount))
     }
     
     fun close() {
@@ -125,7 +125,7 @@ fun newAuction(
     chargePerBid = chargePerBid,
     id = id,
     state = open,
-    bids = mutableListOf(),
+    bids = emptyList(),
     winner = null,
     rules = rules
 )
