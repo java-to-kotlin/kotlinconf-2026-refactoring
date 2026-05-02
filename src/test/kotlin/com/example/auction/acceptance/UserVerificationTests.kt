@@ -1,6 +1,6 @@
 package com.example.auction.acceptance
 
-import com.example.auction.model.BadRequestException
+import com.example.auction.service.BadRequestException
 import com.example.pii.UserId
 import kotlin.test.Test
 import kotlin.test.assertFailsWith

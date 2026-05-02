@@ -2,7 +2,6 @@ package com.example.auction.service
 
 import com.example.auction.model.Auction
 import com.example.auction.model.AuctionId
-import com.example.auction.model.BadRequestException
 import com.example.auction.model.BlindAuction
 import com.example.auction.model.ClosedAuction
 import com.example.auction.model.MonetaryAmount
@@ -11,7 +10,6 @@ import com.example.auction.model.Money
 import com.example.auction.model.OpenAuction
 import com.example.auction.model.ReverseAuction
 import com.example.auction.model.VickreyAuction
-import com.example.auction.model.WrongStateException
 import com.example.auction.repository.AuctionRepository
 import com.example.pii.UserIdValidator
 import org.springframework.dao.ConcurrencyFailureException

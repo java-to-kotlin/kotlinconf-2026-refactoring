@@ -2,9 +2,9 @@ package com.example.auction.acceptance
 
 import com.example.auction.EUR
 import com.example.auction.Money
-import com.example.auction.model.BadRequestException
-import com.example.auction.model.WrongStateException
 import com.example.auction.percent
+import com.example.auction.service.BadRequestException
+import com.example.auction.service.WrongStateException
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 

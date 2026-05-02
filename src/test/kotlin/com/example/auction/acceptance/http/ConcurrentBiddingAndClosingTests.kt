@@ -4,10 +4,10 @@ import com.example.auction.EUR
 import com.example.auction.acceptance.AuctionTesting
 import com.example.auction.acceptance.EUR
 import com.example.auction.model.Money
-import com.example.auction.model.WrongStateException
 import com.example.auction.repository.SpringJdbcAuctionRepository
 import com.example.auction.service.AuctionResult
 import com.example.auction.service.Sold
+import com.example.auction.service.WrongStateException
 import org.junit.jupiter.api.Tag
 import java.time.ZonedDateTime
 import java.util.concurrent.Executors

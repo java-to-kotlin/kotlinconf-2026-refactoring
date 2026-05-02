@@ -2,15 +2,15 @@ package com.example.auction.acceptance.http
 
 import com.example.auction.acceptance.AuctionTesting
 import com.example.auction.model.AuctionId
-import com.example.auction.model.BadRequestException
 import com.example.auction.model.Money
-import com.example.auction.model.WrongStateException
 import com.example.auction.service.AuctionResult
 import com.example.auction.service.AuctionSummary
+import com.example.auction.service.BadRequestException
 import com.example.auction.service.BidRequest
 import com.example.auction.service.CreateAuctionRequest
 import com.example.auction.service.CreateAuctionResponse
 import com.example.auction.service.NotFoundException
+import com.example.auction.service.WrongStateException
 import com.example.pii.UserId
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue

@@ -1,4 +1,4 @@
-package com.example.auction.model
+package com.example.auction.service
 
 
 class BadRequestException(message: String, cause: Throwable? = null) :

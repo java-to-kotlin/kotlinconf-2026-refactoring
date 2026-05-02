@@ -1,5 +1,4 @@
-package com.example.auction.model
-
+package com.example.auction.service
 
 class WrongStateException(message: String, cause: Throwable? = null) :
     Exception(message, cause)
