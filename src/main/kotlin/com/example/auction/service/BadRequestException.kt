@@ -1,5 +1,6 @@
 package com.example.auction.service
 
-
-class BadRequestException(message: String, cause: Throwable? = null) :
-    Exception(message, cause)
+class BadRequestException(
+    message: String,
+    cause: Throwable? = null
+) : AuctionFailure(message, cause)
