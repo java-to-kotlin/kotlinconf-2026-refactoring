@@ -58,9 +58,6 @@ data class OpenAuction(
         if (bid.amount == ZERO) {
             throw BadRequestException("zero bid")
         }
-        if (state != open) {
-            throw WrongStateException("auction $id is closed")
-        }
         
         return copy(bids = bids + Bid(buyer, bid.amount))
     }
@@ -73,13 +70,11 @@ sealed interface ClosedAuction : Auction
 
 data class SettlingAuction(
     override val settings: AuctionSettings,
-    override val state: AuctionState,
+    val statxe: AuctionState,
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
 ) : ClosedAuction {
-    init {
-        require(state == closed)
-    }
+    override val state = closed
     
     fun settlement(): SettlementInstruction? {
         val winner = winner ?: return null
