@@ -30,7 +30,6 @@ sealed interface Auction {
     val winner: AuctionWinner?
     
     fun settled(): Auction
-    fun settlement(): SettlementInstruction?
 }
 
 data class AuctionSettings(
@@ -74,10 +73,6 @@ data class OpenAuction(
     override fun settled(): Auction {
         throw WrongStateException("auction $id not closed")
     }
-    
-    override fun settlement(): SettlementInstruction? {
-        throw WrongStateException("auction $id not closed")
-    }
 }
 
 data class ClosedAuction(
@@ -86,7 +81,7 @@ data class ClosedAuction(
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
 ) : Auction {
-    override fun settlement(): SettlementInstruction? {
+    fun settlement(): SettlementInstruction? {
         val winner = winner ?: return null
         
         val commissionCharges = when {

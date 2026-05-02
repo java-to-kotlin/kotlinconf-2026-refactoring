@@ -1,6 +1,7 @@
 package com.example.auction.service
 
 import com.example.auction.model.AuctionId
+import com.example.auction.model.ClosedAuction
 import com.example.auction.repository.AuctionRepository
 import com.example.settlement.Settlement
 import org.springframework.beans.factory.annotation.Value
@@ -26,7 +27,7 @@ class AuctionSettlementService(
         val batch = repository.listForSettlement(batchSize, after = after)
         
         for (id in batch) {
-            val auction = repository.getAuction(id) ?: continue
+            val auction = repository.getAuction(id) as? ClosedAuction ?: continue
             val instruction = auction.settlement() ?: continue
             
             settlement.settle(instruction)
