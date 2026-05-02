@@ -230,7 +230,7 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
     val state = AuctionState.valueOf(getString("STATE"))
     return when (state) {
         AuctionState.open ->
-            OpenAuction(settings, state, bids, winner)
+            OpenAuction(settings, bids)
         AuctionState.closed, AuctionState.settled ->
             ClosedAuction(settings, state, bids, winner)
     }
