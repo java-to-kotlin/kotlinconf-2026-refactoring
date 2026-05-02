@@ -10,6 +10,7 @@ import com.example.auction.model.AuctionWinner
 import com.example.auction.model.ClosedAuction
 import com.example.auction.model.MonetaryAmount
 import com.example.auction.model.OpenAuction
+import com.example.auction.model.SettlingAuction
 import com.example.auction.newBlindAuction
 import com.example.auction.newReverseAuction
 import com.example.auction.newVickreyAuction
@@ -128,7 +129,7 @@ interface AuctionRepositoryContract {
         assertEquals(auctionIds, closed, "all auctions should be closed")
         
         closed.forEach { id ->
-            load<ClosedAuction>(id)
+            load<SettlingAuction>(id)
                 .settled()
                 .let { repository.updateAuction(it) }
         }

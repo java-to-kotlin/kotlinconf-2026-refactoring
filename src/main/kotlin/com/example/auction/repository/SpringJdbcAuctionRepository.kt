@@ -8,9 +8,10 @@ import com.example.auction.model.AuctionState
 import com.example.auction.model.AuctionWinner
 import com.example.auction.model.Bid
 import com.example.auction.model.BidId
-import com.example.auction.model.ClosedAuction
 import com.example.auction.model.MonetaryAmount
 import com.example.auction.model.OpenAuction
+import com.example.auction.model.SettledAuction
+import com.example.auction.model.SettlingAuction
 import com.example.pii.UserId
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.jdbc.support.GeneratedKeyHolder
@@ -231,7 +232,9 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
     return when (state) {
         AuctionState.open ->
             OpenAuction(settings, bids)
-        AuctionState.closed, AuctionState.settled ->
-            ClosedAuction(settings, state, bids, winner)
+        AuctionState.closed ->
+            SettlingAuction(settings, state, bids, winner)
+        AuctionState.settled ->
+            SettledAuction(settings, bids, winner)
     }
 }
