@@ -137,9 +137,13 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
-        val auction = loadAuction(auctionId)
-            .closed()
-            .also { repository.updateAuction(it) }
+        val auction = when (val loaded = loadAuction(auctionId)) {
+            is OpenAuction ->
+                loaded.closed()
+                    .also { repository.updateAuction(it) }
+            is ClosedAuction ->
+                throw WrongStateException("auction $auctionId is already closed")
+        }
         
         return when (val result = auction.winner) {
             null -> Passed

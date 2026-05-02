@@ -22,19 +22,4 @@ class AuctionErrorCasesTest {
             a.settled()
         }
     }
-    
-    @Test
-    fun `cannot close a settled auction`() {
-        val a = BlindAuction(
-            id = AuctionId(2),
-            seller = UserId.newId(),
-            description = "the-auction",
-            currency = EUR,
-            reserve = MonetaryAmount("100.00")
-        ).closed().settled()
-        
-        assertFailsWith<WrongStateException> {
-            a.closed()
-        }
-    }
 }

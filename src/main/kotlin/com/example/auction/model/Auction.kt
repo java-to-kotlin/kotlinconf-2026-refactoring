@@ -29,7 +29,6 @@ sealed interface Auction {
     val bids: List<Bid>
     val winner: AuctionWinner?
     
-    fun closed(): Auction
     fun settled(): Auction
     fun settlement(): SettlementInstruction?
 }
@@ -69,7 +68,7 @@ data class OpenAuction(
         return copy(bids = bids + Bid(buyer, bid.amount))
     }
     
-    override fun closed(): ClosedAuction =
+    fun closed(): ClosedAuction =
         ClosedAuction(settings, closed, bids, rules.decideWinner(this))
     
     override fun settled(): Auction {
@@ -87,10 +86,6 @@ data class ClosedAuction(
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
 ) : Auction {
-    override fun closed(): Auction {
-        throw WrongStateException("auction $id is already closed")
-    }
-    
     override fun settlement(): SettlementInstruction? {
         val winner = winner ?: return null
         
@@ -133,7 +128,7 @@ data class ClosedAuction(
         )
     }
     
-    override fun settled(): Auction {
+    override fun settled(): ClosedAuction {
         return copy(state = settled)
     }
 }
