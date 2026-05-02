@@ -49,16 +49,6 @@ data class OpenAuction(
     override val winner: AuctionWinner? = null
     
     fun placeBid(buyer: UserId, bid: Money): OpenAuction {
-        if (buyer == seller) {
-            throw BadRequestException("shill bidding detected by $seller")
-        }
-        if (bid.currency != currency) {
-            throw BadRequestException("bid in wrong currency, should be $currency")
-        }
-        if (bid.amount == ZERO) {
-            throw BadRequestException("zero bid")
-        }
-        
         return copy(bids = bids + Bid(buyer, bid.amount))
     }
     

@@ -126,9 +126,20 @@ class AuctionServiceImpl(
         }
         
         when (val auction = loadAuction(auctionId)) {
-            is OpenAuction ->
+            is OpenAuction -> {
+                if (bid.buyer == auction.seller) {
+                    throw BadRequestException("shill bidding detected by ${auction.seller}")
+                }
+                if (bid.amount.currency != auction.currency) {
+                    throw BadRequestException("bid in wrong currency, should be ${auction.currency}")
+                }
+                if (bid.amount.amount == ZERO) {
+                    throw BadRequestException("zero bid")
+                }
+                
                 auction.placeBid(bid.buyer, bid.amount)
                     .also { repository.updateAuction(it) }
+            }
             
             is ClosedAuction ->
                 throw WrongStateException("auction $auctionId is closed")
