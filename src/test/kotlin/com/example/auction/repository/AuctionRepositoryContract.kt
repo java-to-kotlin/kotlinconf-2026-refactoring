@@ -76,7 +76,7 @@ interface AuctionRepositoryContract {
             .also { repository.updateAuction(it) }
         
         load(auctionId)
-            .copy(winner = AuctionWinner(winner = bob, owed = MonetaryAmount("2.00")))
+            .closed()
             .also { repository.updateAuction(it) }
         
         val loaded = load(auctionId)

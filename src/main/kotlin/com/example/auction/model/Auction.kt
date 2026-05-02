@@ -13,7 +13,7 @@ import java.math.RoundingMode.DOWN
 import java.math.RoundingMode.UP
 import java.util.Currency
 
-sealed interface AuctionInterfaceToBeRenamed {
+sealed interface Auction {
     val rules: AuctionRules
     val id: AuctionId
     val seller: UserId
@@ -32,7 +32,7 @@ sealed interface AuctionInterfaceToBeRenamed {
     fun settlement(): SettlementInstruction?
 }
 
-data class Auction(
+data class OpenAuction(
     override val rules: AuctionRules,
     override val id: AuctionId,
     override val seller: UserId,
@@ -44,7 +44,7 @@ data class Auction(
     override val state: AuctionState,
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
-) : AuctionInterfaceToBeRenamed {
+) : Auction {
     override fun placeBid(buyer: UserId, bid: Money): Auction {
         if (buyer == seller) {
             throw BadRequestException("shill bidding detected by $seller")
@@ -129,8 +129,8 @@ fun newAuction(
     currency: Currency,
     reserve: MonetaryAmount,
     commission: MonetaryAmount,
-    chargePerBid: MonetaryAmount
-): Auction = Auction(
+    chargePerBid: MonetaryAmount,
+) = OpenAuction(
     rules = rules,
     id = id,
     seller = seller,

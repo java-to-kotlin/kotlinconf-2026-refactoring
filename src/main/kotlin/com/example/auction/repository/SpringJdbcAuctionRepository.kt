@@ -8,6 +8,7 @@ import com.example.auction.model.AuctionWinner
 import com.example.auction.model.Bid
 import com.example.auction.model.BidId
 import com.example.auction.model.MonetaryAmount
+import com.example.auction.model.OpenAuction
 import com.example.pii.UserId
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.jdbc.support.GeneratedKeyHolder
@@ -213,7 +214,7 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
         )
     } else null
     
-    return Auction(
+    return OpenAuction(
         rules = rules,
         id = AuctionId(getString("ID")),
         seller = UserId(getString("SELLER")),
