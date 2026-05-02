@@ -13,20 +13,39 @@ import java.math.RoundingMode.DOWN
 import java.math.RoundingMode.UP
 import java.util.Currency
 
-data class Auction(
-    val rules: AuctionRules,
-    val id: AuctionId,
-    val seller: UserId,
-    val description: String,
-    val currency: Currency,
-    val reserve: MonetaryAmount,
-    val commission: MonetaryAmount,
-    val chargePerBid: MonetaryAmount,
-    val state: AuctionState,
-    val bids: List<Bid>,
+sealed interface AuctionInterfaceToBeRenamed {
+    val rules: AuctionRules
+    val id: AuctionId
+    val seller: UserId
+    val description: String
+    val currency: Currency
+    val reserve: MonetaryAmount
+    val commission: MonetaryAmount
+    val chargePerBid: MonetaryAmount
+    val state: AuctionState
+    val bids: List<Bid>
     val winner: AuctionWinner?
-) {
-    fun placeBid(buyer: UserId, bid: Money): Auction {
+    
+    fun placeBid(buyer: UserId, bid: Money): Auction
+    fun closed(): Auction
+    fun settled(): Auction
+    fun settlement(): SettlementInstruction?
+}
+
+data class Auction(
+    override val rules: AuctionRules,
+    override val id: AuctionId,
+    override val seller: UserId,
+    override val description: String,
+    override val currency: Currency,
+    override val reserve: MonetaryAmount,
+    override val commission: MonetaryAmount,
+    override val chargePerBid: MonetaryAmount,
+    override val state: AuctionState,
+    override val bids: List<Bid>,
+    override val winner: AuctionWinner?
+) : AuctionInterfaceToBeRenamed {
+    override fun placeBid(buyer: UserId, bid: Money): Auction {
         if (buyer == seller) {
             throw BadRequestException("shill bidding detected by $seller")
         }
@@ -43,7 +62,7 @@ data class Auction(
         return copy(bids = bids + Bid(buyer, bid.amount))
     }
     
-    fun closed(): Auction {
+    override fun closed(): Auction {
         if (state != open) {
             throw WrongStateException("auction $id not open")
         }
@@ -51,7 +70,7 @@ data class Auction(
         return copy(state = closed, winner = rules.decideWinner(this))
     }
     
-    fun settled(): Auction {
+    override fun settled(): Auction {
         if (state == open) {
             throw WrongStateException("auction $id not closed")
         }
@@ -59,7 +78,7 @@ data class Auction(
         return copy(state = settled)
     }
     
-    fun settlement(): SettlementInstruction? {
+    override fun settlement(): SettlementInstruction? {
         val winner = winner ?: return null
         
         val commissionCharges = when {
