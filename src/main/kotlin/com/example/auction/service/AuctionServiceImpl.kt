@@ -4,11 +4,14 @@ import com.example.auction.model.Auction
 import com.example.auction.model.AuctionId
 import com.example.auction.model.BadRequestException
 import com.example.auction.model.BlindAuction
+import com.example.auction.model.ClosedAuction
 import com.example.auction.model.MonetaryAmount
 import com.example.auction.model.MonetaryAmount.Companion.ZERO
 import com.example.auction.model.Money
+import com.example.auction.model.OpenAuction
 import com.example.auction.model.ReverseAuction
 import com.example.auction.model.VickreyAuction
+import com.example.auction.model.WrongStateException
 import com.example.auction.repository.AuctionRepository
 import com.example.pii.UserIdValidator
 import org.springframework.dao.ConcurrencyFailureException
@@ -122,9 +125,14 @@ class AuctionServiceImpl(
             throw BadRequestException("invalid user id ${bid.buyer}")
         }
         
-        loadAuction(auctionId)
-            .placeBid(bid.buyer, bid.amount)
-            .also { repository.updateAuction(it) }
+        when (val auction = loadAuction(auctionId)) {
+            is OpenAuction ->
+                auction.placeBid(bid.buyer, bid.amount)
+                    .also { repository.updateAuction(it) }
+            
+            is ClosedAuction ->
+                throw WrongStateException("auction $auctionId is closed")
+        }
     }
     
     @ApiTransaction

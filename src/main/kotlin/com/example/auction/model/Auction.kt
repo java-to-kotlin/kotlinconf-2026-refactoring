@@ -29,7 +29,6 @@ sealed interface Auction {
     val bids: List<Bid>
     val winner: AuctionWinner?
     
-    fun placeBid(buyer: UserId, bid: Money): Auction
     fun closed(): Auction
     fun settled(): Auction
     fun settlement(): SettlementInstruction?
@@ -53,7 +52,7 @@ data class OpenAuction(
     override val state = open
     override val winner: AuctionWinner? = null
     
-    override fun placeBid(buyer: UserId, bid: Money): Auction {
+    fun placeBid(buyer: UserId, bid: Money): OpenAuction {
         if (buyer == seller) {
             throw BadRequestException("shill bidding detected by $seller")
         }
@@ -88,10 +87,6 @@ data class ClosedAuction(
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
 ) : Auction {
-    override fun placeBid(buyer: UserId, bid: Money): Auction {
-        throw WrongStateException("auction $id is closed")
-    }
-    
     override fun closed(): Auction {
         throw WrongStateException("auction $id is already closed")
     }

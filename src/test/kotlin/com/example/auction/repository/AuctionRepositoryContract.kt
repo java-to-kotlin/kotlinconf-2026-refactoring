@@ -7,7 +7,9 @@ import com.example.auction.bob
 import com.example.auction.model.Auction
 import com.example.auction.model.AuctionId
 import com.example.auction.model.AuctionWinner
+import com.example.auction.model.ClosedAuction
 import com.example.auction.model.MonetaryAmount
+import com.example.auction.model.OpenAuction
 import com.example.auction.newBlindAuction
 import com.example.auction.newReverseAuction
 import com.example.auction.newVickreyAuction
@@ -29,7 +31,7 @@ interface AuctionRepositoryContract {
         
         repository.addAuction(auction)
         val auctionId = auction.id
-        val loaded = load(auctionId)
+        val loaded = load<OpenAuction>(auctionId)
         
         assertEquals(auction.seller, loaded.seller, "seller")
         assertEquals(auction.description, loaded.description, "description")
@@ -48,7 +50,7 @@ interface AuctionRepositoryContract {
         val auction = newBlindAuction()
             .also { repository.addAuction(it) }
         
-        load(auction.id)
+        load<OpenAuction>(auction.id)
             .placeBid(alice, 1.EUR)
             .placeBid(bob, 2.EUR)
             .also { repository.updateAuction(it) }
@@ -70,16 +72,16 @@ interface AuctionRepositoryContract {
         
         val auctionId = auction.id
         
-        load(auction.id)
+        load<OpenAuction>(auction.id)
             .placeBid(alice, 1.EUR)
             .placeBid(bob, 2.EUR)
             .also { repository.updateAuction(it) }
         
-        load(auctionId)
+        load<OpenAuction>(auctionId)
             .closed()
             .also { repository.updateAuction(it) }
         
-        val loaded = load(auctionId)
+        val loaded = load<ClosedAuction>(auctionId)
         assertNotNull(loaded.winner)
         assertEquals(AuctionWinner(bob, MonetaryAmount("2.00")), loaded.winner)
     }
@@ -113,7 +115,7 @@ interface AuctionRepositoryContract {
             .sorted()
         
         auctionIds.forEach { id ->
-            load(id)
+            load<OpenAuction>(id)
                 .closed()
                 .let { repository.updateAuction(it) }
         }
@@ -126,7 +128,7 @@ interface AuctionRepositoryContract {
         assertEquals(auctionIds, closed, "all auctions should be closed")
         
         closed.forEach { id ->
-            load(id)
+            load<ClosedAuction>(id)
                 .settled()
                 .let { repository.updateAuction(it) }
         }
@@ -137,9 +139,12 @@ interface AuctionRepositoryContract {
         
         assertEquals(0, remaining, "should be no auctions remaining to be settled")
     }
-    
-    fun load(auctionId: AuctionId): Auction {
-        return repository.getAuction(auctionId)
-            ?: fail("could not load auction $auctionId")
-    }
+}
+
+inline fun <reified A : Auction> AuctionRepositoryContract.load(auctionId: AuctionId): A {
+    return repository.getAuction(auctionId)
+        .let { it ?: fail("could not load auction $auctionId") }
+        .let { it as? A
+            ?: fail("wrong auction state, expected ${A::class.simpleName}, was ${it::class.simpleName}")
+        }
 }
