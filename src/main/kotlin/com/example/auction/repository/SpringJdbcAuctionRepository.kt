@@ -3,7 +3,8 @@ package com.example.auction.repository
 import com.example.auction.model.Auction
 import com.example.auction.model.AuctionId
 import com.example.auction.model.AuctionRules
-import com.example.auction.model.AuctionState.valueOf
+import com.example.auction.model.AuctionSettings
+import com.example.auction.model.AuctionState
 import com.example.auction.model.AuctionWinner
 import com.example.auction.model.Bid
 import com.example.auction.model.BidId
@@ -214,7 +215,7 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
         )
     } else null
     
-    return OpenAuction(
+    val settings = AuctionSettings(
         rules = rules,
         id = AuctionId(getString("ID")),
         seller = UserId(getString("SELLER")),
@@ -222,8 +223,12 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
         currency = currency,
         reserve = MonetaryAmount(getBigDecimal("RESERVE").setScale(currency.defaultFractionDigits)),
         commission = MonetaryAmount(getBigDecimal("COMMISSION")),
-        chargePerBid = MonetaryAmount(getBigDecimal("CHARGE_PER_BID")),
-        state = valueOf(getString("STATE")),
+        chargePerBid = MonetaryAmount(getBigDecimal("CHARGE_PER_BID"))
+    )
+    
+    return OpenAuction(
+        settings = settings,
+        state = AuctionState.valueOf(getString("STATE")),
         bids = bids,
         winner = winner
     )

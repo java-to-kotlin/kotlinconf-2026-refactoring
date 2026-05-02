@@ -14,14 +14,17 @@ import java.math.RoundingMode.UP
 import java.util.Currency
 
 sealed interface Auction {
-    val rules: AuctionRules
-    val id: AuctionId
-    val seller: UserId
-    val description: String
-    val currency: Currency
-    val reserve: MonetaryAmount
-    val commission: MonetaryAmount
-    val chargePerBid: MonetaryAmount
+    val settings: AuctionSettings
+    
+    val rules: AuctionRules get() = settings.rules
+    val seller: UserId get() = settings.seller
+    val description: String get() = settings.description
+    val currency: Currency get() = settings.currency
+    val reserve: MonetaryAmount get() = settings.reserve
+    val commission: MonetaryAmount get() = settings.commission
+    val chargePerBid: MonetaryAmount get() = settings.chargePerBid
+    val id: AuctionId get() = settings.id
+    
     val state: AuctionState
     val bids: List<Bid>
     val winner: AuctionWinner?
@@ -32,15 +35,19 @@ sealed interface Auction {
     fun settlement(): SettlementInstruction?
 }
 
+data class AuctionSettings(
+    val rules: AuctionRules,
+    val id: AuctionId,
+    val seller: UserId,
+    val description: String,
+    val currency: Currency,
+    val reserve: MonetaryAmount,
+    val commission: MonetaryAmount,
+    val chargePerBid: MonetaryAmount
+)
+
 data class OpenAuction(
-    override val rules: AuctionRules,
-    override val id: AuctionId,
-    override val seller: UserId,
-    override val description: String,
-    override val currency: Currency,
-    override val reserve: MonetaryAmount,
-    override val commission: MonetaryAmount,
-    override val chargePerBid: MonetaryAmount,
+    override val settings: AuctionSettings,
     override val state: AuctionState,
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
@@ -131,14 +138,16 @@ fun newAuction(
     commission: MonetaryAmount,
     chargePerBid: MonetaryAmount,
 ) = OpenAuction(
-    rules = rules,
-    id = id,
-    seller = seller,
-    description = description,
-    currency = currency,
-    reserve = reserve,
-    commission = commission,
-    chargePerBid = chargePerBid,
+    settings = AuctionSettings(
+        rules = rules,
+        id = id,
+        seller = seller,
+        description = description,
+        currency = currency,
+        reserve = reserve,
+        commission = commission,
+        chargePerBid = chargePerBid
+    ),
     state = open,
     bids = emptyList(),
     winner = null
