@@ -67,53 +67,7 @@ data class OpenAuction(
             throw WrongStateException("auction $id not open")
         }
         
-        // Yuck! I don't want to copy all these properties from one state to another all the timek
-        return ClosedAuction(
-            id = id,
-            rules = rules,
-            seller = seller,
-            description = description,
-            currency = currency,
-            reserve = reserve,
-            commission = commission,
-            chargePerBid = chargePerBid,
-            state = closed,
-            bids = bids,
-            winner = rules.decideWinner(this))
-    }
-    
-    override fun settled(): Auction {
-        if (state == open) {
-            throw WrongStateException("auction $id not closed")
-        }
-        
-        return copy(state = settled)
-    }
-    
-    override fun settlement(): SettlementInstruction? {
-        throw WrongStateException("auction $id not closed")
-    }
-}
-
-data class ClosedAuction(
-    override val rules: AuctionRules,
-    override val id: AuctionId,
-    override val seller: UserId,
-    override val description: String,
-    override val currency: Currency,
-    override val reserve: MonetaryAmount,
-    override val commission: MonetaryAmount,
-    override val chargePerBid: MonetaryAmount,
-    override val state: AuctionState,
-    override val bids: List<Bid>,
-    override val winner: AuctionWinner?
-) : Auction {
-    override fun placeBid(buyer: UserId, bid: Money): Auction {
-        throw WrongStateException("auction $id is closed")
-    }
-    
-    override fun closed(): Auction {
-        throw WrongStateException("auction $id is closed")
+        return copy(state = closed, winner = rules.decideWinner(this))
     }
     
     override fun settled(): Auction {
