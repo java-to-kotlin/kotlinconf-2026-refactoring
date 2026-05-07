@@ -106,3 +106,26 @@ class Auction(
         return "${this::class.simpleName}(seller=$seller, description='$description', currency=$currency, reserve=$reserve, commission=$commission, chargePerBid=$chargePerBid, id=$id, state=$state, rules=$rules, winner=$winner)"
     }
 }
+
+fun newAuction(
+    seller: UserId,
+    description: String,
+    currency: Currency,
+    reserve: MonetaryAmount,
+    commission: MonetaryAmount,
+    chargePerBid: MonetaryAmount,
+    id: AuctionId,
+    rules: AuctionRules
+): Auction = Auction(
+    seller = seller,
+    description = description,
+    currency = currency,
+    reserve = reserve,
+    commission = commission,
+    chargePerBid = chargePerBid,
+    id = id,
+    state = open,
+    bids = mutableListOf(),
+    winner = null,
+    rules = rules
+)

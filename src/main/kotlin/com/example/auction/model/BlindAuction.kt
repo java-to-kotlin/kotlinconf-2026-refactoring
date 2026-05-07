@@ -1,7 +1,6 @@
 package com.example.auction.model
 
 import com.example.auction.model.AuctionRules.Blind
-import com.example.auction.model.AuctionState.open
 import com.example.pii.UserId
 import java.util.Currency
 
@@ -13,7 +12,7 @@ fun BlindAuction(
     commission: MonetaryAmount = MonetaryAmount.ZERO,
     chargePerBid: MonetaryAmount = MonetaryAmount.ZERO,
     id: AuctionId,
-) = Auction(
+) = newAuction(
     seller = seller,
     description = description,
     currency = currency,
@@ -21,9 +20,6 @@ fun BlindAuction(
     commission = commission,
     chargePerBid = chargePerBid,
     id = id,
-    state = open,
-    bids = mutableListOf(),
-    winner = null,
     rules = Blind
 )
 

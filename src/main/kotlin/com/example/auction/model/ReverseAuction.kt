@@ -1,7 +1,6 @@
 package com.example.auction.model
 
 import com.example.auction.model.AuctionRules.Reverse
-import com.example.auction.model.AuctionState.open
 import com.example.pii.UserId
 import java.util.Currency
 
@@ -13,19 +12,19 @@ fun ReverseAuction(
     commission: MonetaryAmount = MonetaryAmount.ZERO,
     chargePerBid: MonetaryAmount = MonetaryAmount.ZERO,
     id: AuctionId
-) = Auction(
-    seller = seller,
-    description = description,
-    currency = currency,
-    reserve = reserve,
-    commission = commission,
-    chargePerBid = chargePerBid,
-    id = id,
-    state = open,
-    bids = mutableListOf(),
-    winner = null,
-    rules = Reverse
-)
+): Auction {
+    return newAuction(
+        seller = seller,
+        description = description,
+        currency = currency,
+        reserve = reserve,
+        commission = commission,
+        chargePerBid = chargePerBid,
+        id = id,
+        rules = Reverse
+    )
+}
+
 
 fun reverseAuctionWinner(auction: Auction): AuctionWinner? {
     return auction.bids.filter { it.amount >= auction.reserve }
