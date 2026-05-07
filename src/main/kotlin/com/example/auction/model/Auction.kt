@@ -52,6 +52,10 @@ data class OpenAuction(
     override val bids: List<Bid>,
     override val winner: AuctionWinner?
 ) : Auction {
+    init {
+        require(state == open) { "invalid state $state" }
+    }
+    
     override fun placeBid(buyer: UserId, bid: Money): Auction {
         if (buyer == seller) {
             throw BadRequestException("shill bidding detected by $seller")
@@ -74,7 +78,7 @@ data class OpenAuction(
             throw WrongStateException("auction $id not open")
         }
         
-        return copy(state = closed, winner = rules.decideWinner(this))
+        return ClosedAuction(settings, closed, bids, rules.decideWinner(this))
     }
     
     override fun settled(): Auction {
@@ -83,6 +87,25 @@ data class OpenAuction(
         }
         
         return copy(state = settled)
+    }
+    
+    override fun settlement(): SettlementInstruction? {
+        throw WrongStateException("auction $id not closed")
+    }
+}
+
+data class ClosedAuction(
+    override val settings: AuctionSettings,
+    override val state: AuctionState,
+    override val bids: List<Bid>,
+    override val winner: AuctionWinner?
+) : Auction {
+    override fun placeBid(buyer: UserId, bid: Money): Auction {
+        throw WrongStateException("auction $id is closed")
+    }
+    
+    override fun closed(): Auction {
+        throw WrongStateException("auction $id is already closed")
     }
     
     override fun settlement(): SettlementInstruction? {
@@ -125,6 +148,10 @@ data class OpenAuction(
             ),
             charges = commissionCharges + bidCharges
         )
+    }
+    
+    override fun settled(): Auction {
+        return copy(state = settled)
     }
 }
 

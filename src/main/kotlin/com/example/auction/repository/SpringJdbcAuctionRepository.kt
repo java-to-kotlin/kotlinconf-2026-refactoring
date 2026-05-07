@@ -8,6 +8,7 @@ import com.example.auction.model.AuctionState
 import com.example.auction.model.AuctionWinner
 import com.example.auction.model.Bid
 import com.example.auction.model.BidId
+import com.example.auction.model.ClosedAuction
 import com.example.auction.model.MonetaryAmount
 import com.example.auction.model.OpenAuction
 import com.example.pii.UserId
@@ -226,10 +227,11 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
         chargePerBid = MonetaryAmount(getBigDecimal("CHARGE_PER_BID"))
     )
     
-    return OpenAuction(
-        settings = settings,
-        state = AuctionState.valueOf(getString("STATE")),
-        bids = bids,
-        winner = winner
-    )
+    val state = AuctionState.valueOf(getString("STATE"))
+    return when (state) {
+        AuctionState.open ->
+            OpenAuction(settings, state, bids, winner)
+        AuctionState.closed, AuctionState.settled ->
+            ClosedAuction(settings, state, bids, winner)
+    }
 }
