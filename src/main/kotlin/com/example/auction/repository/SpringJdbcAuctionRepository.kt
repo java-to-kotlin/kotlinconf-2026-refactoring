@@ -215,15 +215,15 @@ private fun ResultSet.toAuction(bids: List<Bid>): Auction {
     
     return Auction(
         rules = rules,
+        id = AuctionId(getString("ID")),
         seller = UserId(getString("SELLER")),
         description = getString("DESCRIPTION"),
         currency = currency,
         reserve = MonetaryAmount(getBigDecimal("RESERVE").setScale(currency.defaultFractionDigits)),
         commission = MonetaryAmount(getBigDecimal("COMMISSION")),
         chargePerBid = MonetaryAmount(getBigDecimal("CHARGE_PER_BID")),
-        id = AuctionId(getString("ID")),
-        bids = bids,
         state = valueOf(getString("STATE")),
+        bids = bids,
         winner = winner
     )
 }

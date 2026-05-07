@@ -14,17 +14,17 @@ import java.math.RoundingMode.UP
 import java.util.Currency
 
 data class Auction(
+    val rules: AuctionRules,
+    val id: AuctionId,
     val seller: UserId,
     val description: String,
     val currency: Currency,
     val reserve: MonetaryAmount,
     val commission: MonetaryAmount,
     val chargePerBid: MonetaryAmount,
-    val id: AuctionId,
     val state: AuctionState,
     val bids: List<Bid>,
-    val winner: AuctionWinner?,
-    val rules: AuctionRules
+    val winner: AuctionWinner?
 ) {
     fun placeBid(buyer: UserId, bid: Money): Auction {
         if (buyer == seller) {
@@ -60,7 +60,7 @@ data class Auction(
     }
     
     fun settlement(): SettlementInstruction? {
-        val winner = this.winner ?: return null
+        val winner = winner ?: return null
         
         val commissionCharges = when {
             commission == ZERO -> emptyList()
@@ -103,24 +103,24 @@ data class Auction(
 }
 
 fun newAuction(
+    rules: AuctionRules,
+    id: AuctionId,
     seller: UserId,
     description: String,
     currency: Currency,
     reserve: MonetaryAmount,
     commission: MonetaryAmount,
-    chargePerBid: MonetaryAmount,
-    id: AuctionId,
-    rules: AuctionRules
+    chargePerBid: MonetaryAmount
 ): Auction = Auction(
+    rules = rules,
+    id = id,
     seller = seller,
     description = description,
     currency = currency,
     reserve = reserve,
     commission = commission,
     chargePerBid = chargePerBid,
-    id = id,
     state = open,
     bids = emptyList(),
-    winner = null,
-    rules = rules
+    winner = null
 )
