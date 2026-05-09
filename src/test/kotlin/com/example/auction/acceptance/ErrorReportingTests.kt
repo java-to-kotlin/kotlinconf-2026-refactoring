@@ -3,8 +3,8 @@ package com.example.auction.acceptance
 import com.example.auction.EUR
 import com.example.auction.Money
 import com.example.auction.percent
-import com.example.auction.service.BadRequestException
-import com.example.auction.service.WrongStateException
+import com.example.auction.service.BadRequest
+import com.example.auction.service.WrongState
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 
@@ -14,7 +14,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a blind auction with negative reserve`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createBlindAuction("A genuine Monet", reserve = (-1).EUR)
         }
     }
@@ -23,7 +23,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a blind auction with a fractional reserve`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createBlindAuction("A genuine Monet", reserve = Money("1.123",EUR))
         }
     }
@@ -32,7 +32,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create an blind auction with negative commision`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createBlindAuction("A genuine Monet", 100.EUR, commission = (-10).percent)
         }
     }
@@ -41,7 +41,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a vickrey auction with negative reserve`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createVickreyAuction("A genuine Monet", reserve = (-1).EUR)
         }
     }
@@ -50,7 +50,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a vickrey auction with a fractional reserve`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createVickreyAuction("A genuine Man Ray", reserve = Money("1.123",EUR))
         }
     }
@@ -59,7 +59,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create an vickrey auction with negative commision`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createVickreyAuction("A genuine Manet", 100.EUR, commission = (-10).percent)
         }
     }
@@ -68,7 +68,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a reverse auction with negative reserve`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createReverseAuction("A genuine Monet", reserve = (-1).EUR, chargePerBid = 1.EUR)
         }
     }
@@ -77,7 +77,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a reverse auction with a fractional reserve`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createReverseAuction("A genuine Monet", reserve = Money("1.123",EUR), chargePerBid = 1.EUR)
         }
     }
@@ -87,7 +87,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a reverse auction with negative charge per bid`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createReverseAuction(
                 description = "A genuine Monet",
                 chargePerBid = (-1).EUR
@@ -99,7 +99,7 @@ interface ErrorReportingTests : AuctionTesting {
     fun `cannot create a reverse auction with different currency for reserve and charge-per-bid`() {
         val sandra = aUser("sandra")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.createReverseAuction(
                 description = "A genuine Monet",
                 reserve = 100.GBP,
@@ -116,7 +116,7 @@ interface ErrorReportingTests : AuctionTesting {
         
         val auction = sandra.createBlindAuction("A genuine Degas", 100.EUR)
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             bob.bid(auction, 100.GBP)
         }
     }
@@ -127,7 +127,7 @@ interface ErrorReportingTests : AuctionTesting {
         
         val auction = sandra.createBlindAuction("A genuine Vermeer", 100.EUR)
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             sandra.bid(auction, 100.EUR)
         }
     }
@@ -139,7 +139,7 @@ interface ErrorReportingTests : AuctionTesting {
         
         val auction = sandra.createBlindAuction("A genuine Cezanne", 0.EUR)
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             bob.bid(auction, 0.EUR)
         }
     }
@@ -154,7 +154,7 @@ interface ErrorReportingTests : AuctionTesting {
         
         sandra.closeAuction(auction)
         
-        assertFailsWith<WrongStateException> {
+        assertFailsWith<WrongState> {
             bob.bid(auction, 100.EUR)
         }
     }
@@ -162,7 +162,7 @@ interface ErrorReportingTests : AuctionTesting {
     @Test
     fun `cannot list a negative number of auctions`() {
         val una = aUser("una")
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             una.listAuctions(-1)
         }
     }
@@ -170,7 +170,7 @@ interface ErrorReportingTests : AuctionTesting {
     @Test
     fun `cannot list zero auctions`() {
         val una = aUser("una")
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             una.listAuctions(-1)
         }
     }

@@ -53,7 +53,7 @@ class AuctionServiceImpl(
     @ApiTransaction
     override fun createAuction(rq: CreateAuctionRequest): AuctionId {
         if (!piiVault.isValid(rq.seller)) {
-            throw BadRequestException("invalid user id ${rq.seller}")
+            throw BadRequest("invalid user id ${rq.seller}")
         }
         
         val auction = newAuction(rq)
@@ -103,7 +103,7 @@ class AuctionServiceImpl(
         checkPositiveAmount(rq.chargePerBid.amount, "charge per bid")
         
         if (rq.reserve.currency != rq.chargePerBid.currency) {
-            throw BadRequestException("reserve and charge-per-bid must have same currency")
+            throw BadRequest("reserve and charge-per-bid must have same currency")
         }
         
         return ReverseAuction(
@@ -120,19 +120,19 @@ class AuctionServiceImpl(
     @ApiTransaction
     override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
         if (!piiVault.isValid(bid.buyer)) {
-            throw BadRequestException("invalid user id ${bid.buyer}")
+            throw BadRequest("invalid user id ${bid.buyer}")
         }
         
         when (val auction = loadAuction(auctionId)) {
             is OpenAuction -> {
                 if (bid.buyer == auction.seller) {
-                    throw BadRequestException("shill bidding detected by ${auction.seller}")
+                    throw BadRequest("shill bidding detected by ${auction.seller}")
                 }
                 if (bid.amount.currency != auction.currency) {
-                    throw BadRequestException("bid in wrong currency, should be ${auction.currency}")
+                    throw BadRequest("bid in wrong currency, should be ${auction.currency}")
                 }
                 if (bid.amount.amount == ZERO) {
-                    throw BadRequestException("zero bid")
+                    throw BadRequest("zero bid")
                 }
                 
                 auction.placeBid(bid.buyer, bid.amount)
@@ -140,7 +140,7 @@ class AuctionServiceImpl(
             }
             
             is ClosedAuction ->
-                throw WrongStateException("auction $auctionId is closed")
+                throw WrongState("auction $auctionId is closed")
         }
     }
     
@@ -151,7 +151,7 @@ class AuctionServiceImpl(
                 loaded.closed()
                     .also { repository.updateAuction(it) }
             is ClosedAuction ->
-                throw WrongStateException("auction $auctionId is already closed")
+                throw WrongState("auction $auctionId is already closed")
         }
         
         return when (val result = auction.winner) {
@@ -165,25 +165,25 @@ class AuctionServiceImpl(
     
     private fun loadAuction(auctionId: AuctionId): Auction {
         return repository.getAuction(auctionId)
-            ?: throw NotFoundException("no auction found with id $auctionId")
+            ?: throw NotFound("no auction found with id $auctionId")
     }
 }
 
 private fun checkCount(count: Int) {
     if (count <= 0) {
-        throw BadRequestException("count must greater than zero")
+        throw BadRequest("count must greater than zero")
     }
 }
 
 private fun checkPositiveAmount(amount: MonetaryAmount, description: String) {
     if (amount < ZERO) {
-        throw BadRequestException("$description amount cannot be negative")
+        throw BadRequest("$description amount cannot be negative")
     }
 }
 
 private fun checkWholeMinorUnits(money: Money, description: String) {
     if (money.amount != money.amount.withScale(money.currency.defaultFractionDigits, DOWN)) {
-        throw BadRequestException("$description cannot have fractional minor currency units")
+        throw BadRequest("$description cannot have fractional minor currency units")
     }
 }
 

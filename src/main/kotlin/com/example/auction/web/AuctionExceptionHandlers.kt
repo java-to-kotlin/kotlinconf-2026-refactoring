@@ -1,8 +1,8 @@
 package com.example.auction.web
 
-import com.example.auction.service.BadRequestException
-import com.example.auction.service.NotFoundException
-import com.example.auction.service.WrongStateException
+import com.example.auction.service.BadRequest
+import com.example.auction.service.NotFound
+import com.example.auction.service.WrongState
 import org.springframework.http.HttpStatus.BAD_REQUEST
 import org.springframework.http.HttpStatus.CONFLICT
 import org.springframework.http.HttpStatus.NOT_FOUND
@@ -14,21 +14,21 @@ import org.springframework.web.bind.annotation.ResponseStatus
 
 @ControllerAdvice
 class AuctionExceptionHandlers {
-    @ExceptionHandler(BadRequestException::class)
+    @ExceptionHandler(BadRequest::class)
     @ResponseStatus(BAD_REQUEST)
     @ResponseBody
-    fun handle(e: BadRequestException) =
+    fun handle(e: BadRequest) =
         ProblemDetail.forStatusAndDetail(BAD_REQUEST, e.message)
     
-    @ExceptionHandler(NotFoundException::class)
+    @ExceptionHandler(NotFound::class)
     @ResponseStatus(NOT_FOUND)
     @ResponseBody
-    fun handle(e: NotFoundException) =
+    fun handle(e: NotFound) =
         ProblemDetail.forStatusAndDetail(NOT_FOUND, e.message)
     
-    @ExceptionHandler(WrongStateException::class)
+    @ExceptionHandler(WrongState::class)
     @ResponseStatus(CONFLICT)
     @ResponseBody
-    fun handle(e: WrongStateException) =
+    fun handle(e: WrongState) =
         ProblemDetail.forStatusAndDetail(CONFLICT, e.message)
 }

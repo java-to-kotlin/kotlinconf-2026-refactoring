@@ -1,6 +1,6 @@
 package com.example.auction.acceptance
 
-import com.example.auction.service.BadRequestException
+import com.example.auction.service.BadRequest
 import com.example.pii.UserId
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
@@ -10,7 +10,7 @@ interface UserVerificationTests : AuctionTesting {
     fun `invalid seller is rejected`() {
         val eve = UserId("invalid-user-id")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             eve.createBlindAuction(description = "sneaky auction", reserve = 100.EUR)
         }
     }
@@ -22,7 +22,7 @@ interface UserVerificationTests : AuctionTesting {
         
         val eve = UserId("invalid-user-id")
         
-        assertFailsWith<BadRequestException> {
+        assertFailsWith<BadRequest> {
             eve.bid(auction, 100.EUR)
         }
     }

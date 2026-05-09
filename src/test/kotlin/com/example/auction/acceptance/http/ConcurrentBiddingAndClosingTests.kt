@@ -7,7 +7,7 @@ import com.example.auction.model.Money
 import com.example.auction.repository.SpringJdbcAuctionRepository
 import com.example.auction.service.AuctionResult
 import com.example.auction.service.Sold
-import com.example.auction.service.WrongStateException
+import com.example.auction.service.WrongState
 import org.junit.jupiter.api.Tag
 import java.time.ZonedDateTime
 import java.util.concurrent.Executors
@@ -54,7 +54,7 @@ interface ConcurrentBiddingAndClosingTests : AuctionTesting, RequiresDatabaseAcc
                                 result.set(sandra.closeAuction(auctionId))
                             }
                         }
-                        catch (e : WrongStateException) {
+                        catch (e : WrongState) {
                             println(e)
                             return@submit
                         }
