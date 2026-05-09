@@ -1,5 +1,7 @@
 package com.example.auction.service
 
+import dev.forkhandles.result4k.Result
+
 sealed class AuctionFailure(message: String, cause: Throwable? = null) :
     RuntimeException(message, cause)
 
@@ -11,3 +13,6 @@ class NotFound(message: String, cause: Throwable? = null) :
 
 class WrongState(message: String, cause: Throwable? = null) :
     AuctionFailure(message, cause)
+
+
+typealias Fallible<T> = Result<T, AuctionFailure>
