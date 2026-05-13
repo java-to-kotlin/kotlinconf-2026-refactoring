@@ -126,7 +126,7 @@ class AuctionServiceImpl(
             throw BadRequest("invalid user id ${bid.buyer}")
         }
         
-        when (val auction = loadAuction(auctionId)) {
+        when (val auction = loadAuctionOrThrow(auctionId)) {
             is OpenAuction -> {
                 if (bid.buyer == auction.seller) {
                     throw BadRequest("shill bidding detected by ${auction.seller}")
@@ -149,7 +149,7 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
-        val auction = when (val loaded = loadAuction(auctionId)) {
+        val auction = when (val loaded = loadAuctionOrThrow(auctionId)) {
             is OpenAuction ->
                 loaded.closed()
                     .also { repository.updateAuction(it) }
@@ -166,7 +166,7 @@ class AuctionServiceImpl(
         }
     }
     
-    private fun loadAuction(auctionId: AuctionId): Auction {
+    private fun loadAuctionOrThrow(auctionId: AuctionId): Auction {
         return repository.getAuction(auctionId).asSuccess()
             .filterNotNull { NotFound("no auction found with id $auctionId") }
             .orThrow()
