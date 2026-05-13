@@ -127,11 +127,12 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
-        begin
+        val auction = begin
             .rejectIf(!piiVault.isValid(bid.buyer)) { BadRequest("invalid user id ${bid.buyer}") }
+            .flatMap { loadAuction(auctionId) }
             .orThrow()
         
-        when (val auction = loadAuction(auctionId).orThrow()) {
+        when (auction) {
             is OpenAuction -> {
                 if (bid.buyer == auction.seller) {
                     throw BadRequest("shill bidding detected by ${auction.seller}")
