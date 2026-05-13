@@ -9,12 +9,15 @@ import com.example.auction.service.AuctionService
 import com.example.auction.service.AuctionSummary
 import com.example.auction.service.BidRequest
 import com.example.auction.service.CreateAuctionRequest
+import com.example.auction.service.Fallible
 import com.example.auction.service.Sold
 import com.example.auction.web.ControllerFuzzTests.Config
 import com.example.pii.UserId
 import com.natpryce.snodge.json.defaultJsonMutagens
 import com.natpryce.snodge.json.forStrings
 import com.natpryce.snodge.mutants
+import dev.forkhandles.result4k.asSuccess
+import dev.forkhandles.result4k.orThrow
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -101,6 +104,10 @@ class DummyAuctionService : AuctionService {
     }
     
     override fun closeAuctionOrThrow(auctionId: AuctionId): AuctionResult {
-        return Sold(UserId.newId(), 100.EUR)
+        return closeAuction(auctionId).orThrow()
+    }
+    
+    override fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult> {
+        return Sold(UserId.newId(), 100.EUR).asSuccess()
     }
 }

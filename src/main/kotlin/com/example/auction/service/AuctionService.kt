@@ -8,4 +8,5 @@ interface AuctionService {
     fun placeBid(auctionId: AuctionId, bid: BidRequest)
     
     fun closeAuctionOrThrow(auctionId: AuctionId): AuctionResult
+    fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult>
 }
