@@ -132,30 +132,29 @@ class AuctionServiceImpl(
             .flatMap { loadAuction(auctionId) }
             .flatMap { auction ->
                 when (auction) {
-                    is OpenAuction -> {
-                        when {
-                            bid.buyer == auction.seller -> {
-                                BadRequest("shill bidding detected by ${auction.seller}").asFailure()
-                            }
-                            
-                            bid.amount.currency != auction.currency -> {
-                                BadRequest("bid in wrong currency, should be ${auction.currency}").asFailure()
-                            }
-                            
-                            bid.amount.amount == ZERO -> {
-                                BadRequest("zero bid").asFailure()
-                            }
-                            
-                            else -> {
-                                auction.placeBid(bid.buyer, bid.amount)
-                                    .also { repository.updateAuction(it) }
-                                    .asSuccess()
-                            }
-                        }
+                    is OpenAuction -> auction.asSuccess()
+                    is ClosedAuction -> WrongState("auction $auctionId is closed").asFailure()
+                }
+            }
+            .flatMap { auction ->
+                when {
+                    bid.buyer == auction.seller -> {
+                        BadRequest("shill bidding detected by ${auction.seller}").asFailure()
                     }
                     
-                    is ClosedAuction ->
-                        WrongState("auction $auctionId is closed").asFailure()
+                    bid.amount.currency != auction.currency -> {
+                        BadRequest("bid in wrong currency, should be ${auction.currency}").asFailure()
+                    }
+                    
+                    bid.amount.amount == ZERO -> {
+                        BadRequest("zero bid").asFailure()
+                    }
+                    
+                    else -> {
+                        auction.placeBid(bid.buyer, bid.amount)
+                            .also { repository.updateAuction(it) }
+                            .asSuccess()
+                    }
                 }
             }
             .orThrow()
