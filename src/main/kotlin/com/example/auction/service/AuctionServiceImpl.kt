@@ -147,25 +147,26 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun closeAuctionOrThrow(auctionId: AuctionId): AuctionResult =
-        loadAuction(auctionId)
-            .flatMap {
-                when (it) {
-                    is OpenAuction -> it.asSuccess()
-                    is ClosedAuction -> WrongState("auction $auctionId is already closed").asFailure()
-                }
+        closeAuction(auctionId).orThrow()
+    
+    private fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult> = loadAuction(auctionId)
+        .flatMap {
+            when (it) {
+                is OpenAuction -> it.asSuccess()
+                is ClosedAuction -> WrongState("auction $auctionId is already closed").asFailure()
             }
-            .map { it.closed() }
-            .peek { repository.updateAuction(it) }
-            .map { auction ->
-                when (val result = auction.winner) {
-                    null -> Passed
-                    else -> Sold(
-                        result.winner,
-                        Money(result.owed, auction.currency).toWholeMinorUnits(UP)
-                    )
-                }
+        }
+        .map { it.closed() }
+        .peek { repository.updateAuction(it) }
+        .map { auction ->
+            when (val result = auction.winner) {
+                null -> Passed
+                else -> Sold(
+                    result.winner,
+                    Money(result.owed, auction.currency).toWholeMinorUnits(UP)
+                )
             }
-            .orThrow()
+        }
     
     private fun loadAuction(auctionId: AuctionId): Fallible<Auction> =
         repository.getAuction(auctionId).asSuccess()
