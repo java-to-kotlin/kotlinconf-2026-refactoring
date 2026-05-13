@@ -15,6 +15,7 @@ import com.example.pii.UserIdValidator
 import dev.forkhandles.result4k.asFailure
 import dev.forkhandles.result4k.asSuccess
 import dev.forkhandles.result4k.filterNotNull
+import dev.forkhandles.result4k.flatMap
 import dev.forkhandles.result4k.orThrow
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.retry.annotation.Backoff
@@ -150,18 +151,19 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
-        val loaded = loadAuction(auctionId)
+        val auction = loadAuction(auctionId)
+            .flatMap { loaded ->
+                when (loaded) {
+                    is OpenAuction ->
+                        loaded.closed()
+                            .also { repository.updateAuction(it) }
+                            .asSuccess()
+                    
+                    is ClosedAuction ->
+                        WrongState("auction $auctionId is already closed").asFailure()
+                }
+            }
             .orThrow()
-        
-        val auction = when (loaded) {
-            is OpenAuction ->
-                loaded.closed()
-                    .also { repository.updateAuction(it) }
-                    .asSuccess()
-            
-            is ClosedAuction ->
-                WrongState("auction $auctionId is already closed").asFailure()
-        }.orThrow()
         
         return when (val result = auction.winner) {
             null -> Passed
