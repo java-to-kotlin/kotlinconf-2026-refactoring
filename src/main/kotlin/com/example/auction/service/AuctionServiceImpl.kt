@@ -153,6 +153,7 @@ class AuctionServiceImpl(
             is OpenAuction ->
                 loaded.closed()
                     .also { repository.updateAuction(it) }
+            
             is ClosedAuction ->
                 throw WrongState("auction $auctionId is already closed")
         }
@@ -167,10 +168,12 @@ class AuctionServiceImpl(
     }
     
     private fun loadAuctionOrThrow(auctionId: AuctionId): Auction {
-        return repository.getAuction(auctionId).asSuccess()
-            .filterNotNull { NotFound("no auction found with id $auctionId") }
-            .orThrow()
+        return loadAuction(auctionId).orThrow()
     }
+    
+    private fun loadAuction(auctionId: AuctionId): Fallible<Auction> =
+        repository.getAuction(auctionId).asSuccess()
+            .filterNotNull { NotFound("no auction found with id $auctionId") }
 }
 
 private fun checkCount(count: Int) {
