@@ -66,7 +66,7 @@ class AuctionController(
     )
     @ResponseBody
     fun closeAuction(@PathVariable auctionId: AuctionId): AuctionResult {
-        return auctionService.closeAuction(auctionId)
+        return auctionService.closeAuctionOrThrow(auctionId)
     }
 }
 

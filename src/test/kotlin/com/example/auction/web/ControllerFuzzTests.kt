@@ -100,7 +100,7 @@ class DummyAuctionService : AuctionService {
     override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
     }
     
-    override fun closeAuction(auctionId: AuctionId): AuctionResult {
+    override fun closeAuctionOrThrow(auctionId: AuctionId): AuctionResult {
         return Sold(UserId.newId(), 100.EUR)
     }
 }

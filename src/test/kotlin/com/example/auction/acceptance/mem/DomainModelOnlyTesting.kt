@@ -48,7 +48,7 @@ abstract class DomainModelOnlyTesting : AuctionTesting {
     }
     
     override fun UserId.closeAuction(auction: AuctionId) =
-        service.closeAuction(auction)
+        service.closeAuctionOrThrow(auction)
     
     override fun UserId.listAuctions(count: Int?, after: AuctionId?): List<AuctionSummary> =
         service.listAuctions(count ?: 25, after ?: AuctionId.NONE)

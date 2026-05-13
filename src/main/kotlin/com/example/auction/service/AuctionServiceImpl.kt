@@ -146,7 +146,7 @@ class AuctionServiceImpl(
     }
     
     @ApiTransaction
-    override fun closeAuction(auctionId: AuctionId): AuctionResult =
+    override fun closeAuctionOrThrow(auctionId: AuctionId): AuctionResult =
         loadAuction(auctionId)
             .flatMap {
                 when (it) {
