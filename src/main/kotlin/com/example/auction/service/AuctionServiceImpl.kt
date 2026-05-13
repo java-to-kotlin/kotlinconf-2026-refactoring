@@ -152,7 +152,7 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
-        val auction = loadAuction(auctionId)
+        return loadAuction(auctionId)
             .flatMap { loaded ->
                 when (loaded) {
                     is OpenAuction ->
@@ -174,8 +174,6 @@ class AuctionServiceImpl(
                 }
             }
             .orThrow()
-        
-        return auction
     }
     
     private fun loadAuction(auctionId: AuctionId): Fallible<Auction> =
