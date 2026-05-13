@@ -148,17 +148,14 @@ class AuctionServiceImpl(
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult =
         loadAuction(auctionId)
-            .flatMap { loaded ->
-                when (loaded) {
-                    is OpenAuction ->
-                        loaded.closed()
-                            .also { repository.updateAuction(it) }
-                            .asSuccess()
-                    
-                    is ClosedAuction ->
-                        WrongState("auction $auctionId is already closed").asFailure()
+            .flatMap {
+                when (it) {
+                    is OpenAuction -> it.asSuccess()
+                    is ClosedAuction -> WrongState("auction $auctionId is already closed").asFailure()
                 }
             }
+            .map { it.closed() }
+            .peek { repository.updateAuction(it) }
             .map { auction ->
                 when (val result = auction.winner) {
                     null -> Passed
