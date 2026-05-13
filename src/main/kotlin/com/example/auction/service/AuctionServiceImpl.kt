@@ -12,6 +12,7 @@ import com.example.auction.model.ReverseAuction
 import com.example.auction.model.VickreyAuction
 import com.example.auction.repository.AuctionRepository
 import com.example.pii.UserIdValidator
+import dev.forkhandles.result4k.asFailure
 import dev.forkhandles.result4k.asSuccess
 import dev.forkhandles.result4k.filterNotNull
 import dev.forkhandles.result4k.orThrow
@@ -149,16 +150,18 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
-        val loaded = loadAuction(auctionId).orThrow()
+        val loaded = loadAuction(auctionId)
+            .orThrow()
         
         val auction = when (loaded) {
             is OpenAuction ->
                 loaded.closed()
                     .also { repository.updateAuction(it) }
+                    .asSuccess()
             
             is ClosedAuction ->
-                throw WrongState("auction $auctionId is already closed")
-        }
+                WrongState("auction $auctionId is already closed").asFailure()
+        }.orThrow()
         
         return when (val result = auction.winner) {
             null -> Passed
