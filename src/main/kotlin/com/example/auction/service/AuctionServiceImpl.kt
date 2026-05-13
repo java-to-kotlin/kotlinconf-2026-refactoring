@@ -12,6 +12,9 @@ import com.example.auction.model.ReverseAuction
 import com.example.auction.model.VickreyAuction
 import com.example.auction.repository.AuctionRepository
 import com.example.pii.UserIdValidator
+import dev.forkhandles.result4k.asSuccess
+import dev.forkhandles.result4k.filterNotNull
+import dev.forkhandles.result4k.orThrow
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.retry.annotation.Backoff
 import org.springframework.retry.annotation.Retryable
@@ -164,8 +167,9 @@ class AuctionServiceImpl(
     }
     
     private fun loadAuction(auctionId: AuctionId): Auction {
-        return repository.getAuction(auctionId)
-            ?: throw NotFound("no auction found with id $auctionId")
+        return repository.getAuction(auctionId).asSuccess()
+            .filterNotNull { NotFound("no auction found with id $auctionId") }
+            .orThrow()
     }
 }
 
