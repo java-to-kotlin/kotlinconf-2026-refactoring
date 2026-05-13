@@ -127,7 +127,7 @@ class AuctionServiceImpl(
     
     @ApiTransaction
     override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
-        val auction = begin
+        begin
             .rejectIf(!piiVault.isValid(bid.buyer)) { BadRequest("invalid user id ${bid.buyer}") }
             .flatMap { loadAuction(auctionId) }
             .flatMap { auction ->
