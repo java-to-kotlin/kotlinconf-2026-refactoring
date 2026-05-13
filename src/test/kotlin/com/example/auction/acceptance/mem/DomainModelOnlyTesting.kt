@@ -9,13 +9,13 @@ import com.example.auction.service.AuctionSettlementService
 import com.example.auction.service.AuctionSummary
 import com.example.auction.service.BidRequest
 import com.example.auction.service.CreateAuctionRequest
-import com.example.auction.service.closeAuctionOrThrow
 import com.example.pii.UserId
 import com.example.pii.UserIdValidator
 import com.example.settlement.SettlementInstruction
 import com.example.simulators.pii_vault.PiiVaultSimulatorService
 import com.example.simulators.settlement.SettlementSimulatorService
 import com.example.simulators.settlement.get
+import dev.forkhandles.result4k.orThrow
 
 
 abstract class DomainModelOnlyTesting : AuctionTesting {
@@ -49,7 +49,7 @@ abstract class DomainModelOnlyTesting : AuctionTesting {
     }
     
     override fun UserId.closeAuction(auction: AuctionId) =
-        service.closeAuctionOrThrow(auction)
+        service.closeAuction(auction).orThrow()
     
     override fun UserId.listAuctions(count: Int?, after: AuctionId?): List<AuctionSummary> =
         service.listAuctions(count ?: 25, after ?: AuctionId.NONE)
