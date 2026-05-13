@@ -16,6 +16,7 @@ import dev.forkhandles.result4k.asFailure
 import dev.forkhandles.result4k.asSuccess
 import dev.forkhandles.result4k.filterNotNull
 import dev.forkhandles.result4k.flatMap
+import dev.forkhandles.result4k.map
 import dev.forkhandles.result4k.orThrow
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.retry.annotation.Backoff
@@ -163,15 +164,18 @@ class AuctionServiceImpl(
                         WrongState("auction $auctionId is already closed").asFailure()
                 }
             }
+            .map { auction ->
+                when (val result = auction.winner) {
+                    null -> Passed
+                    else -> Sold(
+                        result.winner,
+                        Money(result.owed, auction.currency).toWholeMinorUnits(UP)
+                    )
+                }
+            }
             .orThrow()
         
-        return when (val result = auction.winner) {
-            null -> Passed
-            else -> Sold(
-                result.winner,
-                Money(result.owed, auction.currency).toWholeMinorUnits(UP)
-            )
-        }
+        return auction
     }
     
     private fun loadAuction(auctionId: AuctionId): Fallible<Auction> =
