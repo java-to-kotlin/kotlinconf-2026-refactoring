@@ -57,7 +57,7 @@ class AuctionController(
     )
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun recordBid(@PathVariable auctionId: AuctionId, @RequestBody bid: BidRequest) {
-        auctionService.placeBid(auctionId, bid)
+        auctionService.placeBid(bid, auctionId).orThrow()
     }
     
     @PostMapping(

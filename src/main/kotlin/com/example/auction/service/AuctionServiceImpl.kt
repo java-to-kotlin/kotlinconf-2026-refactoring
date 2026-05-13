@@ -18,7 +18,6 @@ import dev.forkhandles.result4k.begin
 import dev.forkhandles.result4k.filterNotNull
 import dev.forkhandles.result4k.flatMap
 import dev.forkhandles.result4k.map
-import dev.forkhandles.result4k.orThrow
 import dev.forkhandles.result4k.peek
 import dev.forkhandles.result4k.rejectIf
 import org.springframework.dao.ConcurrencyFailureException
@@ -127,7 +126,7 @@ class AuctionServiceImpl(
     }
     
     @ApiTransaction
-    override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
+    override fun placeBid(bid: BidRequest, auctionId: AuctionId): Fallible<Unit> =
         begin
             .rejectIf(!piiVault.isValid(bid.buyer)) { BadRequest("invalid user id ${bid.buyer}") }
             .flatMap { loadAuction(auctionId) }
@@ -142,8 +141,7 @@ class AuctionServiceImpl(
             .rejectIf({ bid.amount.amount == ZERO }) { BadRequest("zero bid") }
             .map { it.placeBid(bid.buyer, bid.amount) }
             .peek { repository.updateAuction(it) }
-            .orThrow()
-    }
+            .map { }
     
     @ApiTransaction
     override fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult> =

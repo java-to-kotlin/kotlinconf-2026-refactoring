@@ -99,10 +99,9 @@ class DummyAuctionService : AuctionService {
         return AuctionId(1)
     }
     
-    override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
-    }
+    override fun placeBid(bid: BidRequest, auctionId: AuctionId): Fallible<Unit> =
+        Unit.asSuccess()
     
-    override fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult> {
-        return Sold(UserId.newId(), 100.EUR).asSuccess()
-    }
+    override fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult> =
+        Sold(UserId.newId(), 100.EUR).asSuccess()
 }
