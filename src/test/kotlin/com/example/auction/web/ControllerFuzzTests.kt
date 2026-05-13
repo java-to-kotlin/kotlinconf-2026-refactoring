@@ -17,7 +17,6 @@ import com.natpryce.snodge.json.defaultJsonMutagens
 import com.natpryce.snodge.json.forStrings
 import com.natpryce.snodge.mutants
 import dev.forkhandles.result4k.asSuccess
-import dev.forkhandles.result4k.orThrow
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -101,10 +100,6 @@ class DummyAuctionService : AuctionService {
     }
     
     override fun placeBid(auctionId: AuctionId, bid: BidRequest) {
-    }
-    
-    override fun closeAuctionOrThrow(auctionId: AuctionId): AuctionResult {
-        return closeAuction(auctionId).orThrow()
     }
     
     override fun closeAuction(auctionId: AuctionId): Fallible<AuctionResult> {

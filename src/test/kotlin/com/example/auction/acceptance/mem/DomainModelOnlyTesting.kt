@@ -9,6 +9,7 @@ import com.example.auction.service.AuctionSettlementService
 import com.example.auction.service.AuctionSummary
 import com.example.auction.service.BidRequest
 import com.example.auction.service.CreateAuctionRequest
+import com.example.auction.service.closeAuctionOrThrow
 import com.example.pii.UserId
 import com.example.pii.UserIdValidator
 import com.example.settlement.SettlementInstruction
