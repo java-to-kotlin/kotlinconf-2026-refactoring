@@ -151,8 +151,8 @@ class AuctionServiceImpl(
     }
     
     @ApiTransaction
-    override fun closeAuction(auctionId: AuctionId): AuctionResult {
-        return loadAuction(auctionId)
+    override fun closeAuction(auctionId: AuctionId): AuctionResult =
+        loadAuction(auctionId)
             .flatMap { loaded ->
                 when (loaded) {
                     is OpenAuction ->
@@ -174,7 +174,6 @@ class AuctionServiceImpl(
                 }
             }
             .orThrow()
-    }
     
     private fun loadAuction(auctionId: AuctionId): Fallible<Auction> =
         repository.getAuction(auctionId).asSuccess()
