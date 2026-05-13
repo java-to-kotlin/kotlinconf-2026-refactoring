@@ -136,24 +136,25 @@ class AuctionServiceImpl(
             is OpenAuction -> {
                 when {
                     bid.buyer == auction.seller -> {
-                        throw BadRequest("shill bidding detected by ${auction.seller}")
+                        BadRequest("shill bidding detected by ${auction.seller}").asFailure()
                     }
                     bid.amount.currency != auction.currency -> {
-                        throw BadRequest("bid in wrong currency, should be ${auction.currency}")
+                        BadRequest("bid in wrong currency, should be ${auction.currency}").asFailure()
                     }
                     bid.amount.amount == ZERO -> {
-                        throw BadRequest("zero bid")
+                        BadRequest("zero bid").asFailure()
                     }
                     else -> {
                         auction.placeBid(bid.buyer, bid.amount)
                             .also { repository.updateAuction(it) }
+                            .asSuccess()
                     }
                 }
             }
             
             is ClosedAuction ->
-                throw WrongState("auction $auctionId is closed")
-        }
+                WrongState("auction $auctionId is closed").asFailure()
+        }.orThrow()
     }
     
     @ApiTransaction
