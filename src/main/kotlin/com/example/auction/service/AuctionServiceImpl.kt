@@ -130,31 +130,35 @@ class AuctionServiceImpl(
         val auction = begin
             .rejectIf(!piiVault.isValid(bid.buyer)) { BadRequest("invalid user id ${bid.buyer}") }
             .flatMap { loadAuction(auctionId) }
-            .orThrow()
-        
-        when (auction) {
-            is OpenAuction -> {
-                when {
-                    bid.buyer == auction.seller -> {
-                        BadRequest("shill bidding detected by ${auction.seller}").asFailure()
+            .flatMap { auction ->
+                when (auction) {
+                    is OpenAuction -> {
+                        when {
+                            bid.buyer == auction.seller -> {
+                                BadRequest("shill bidding detected by ${auction.seller}").asFailure()
+                            }
+                            
+                            bid.amount.currency != auction.currency -> {
+                                BadRequest("bid in wrong currency, should be ${auction.currency}").asFailure()
+                            }
+                            
+                            bid.amount.amount == ZERO -> {
+                                BadRequest("zero bid").asFailure()
+                            }
+                            
+                            else -> {
+                                auction.placeBid(bid.buyer, bid.amount)
+                                    .also { repository.updateAuction(it) }
+                                    .asSuccess()
+                            }
+                        }
                     }
-                    bid.amount.currency != auction.currency -> {
-                        BadRequest("bid in wrong currency, should be ${auction.currency}").asFailure()
-                    }
-                    bid.amount.amount == ZERO -> {
-                        BadRequest("zero bid").asFailure()
-                    }
-                    else -> {
-                        auction.placeBid(bid.buyer, bid.amount)
-                            .also { repository.updateAuction(it) }
-                            .asSuccess()
-                    }
+                    
+                    is ClosedAuction ->
+                        WrongState("auction $auctionId is closed").asFailure()
                 }
             }
-            
-            is ClosedAuction ->
-                WrongState("auction $auctionId is closed").asFailure()
-        }.orThrow()
+            .orThrow()
     }
     
     @ApiTransaction
