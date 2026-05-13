@@ -151,7 +151,7 @@ class AuctionServiceImpl(
     override fun closeAuction(auctionId: AuctionId): AuctionResult {
         val loaded = loadAuction(auctionId).orThrow()
         
-        val auction = when (val loaded = loaded) {
+        val auction = when (loaded) {
             is OpenAuction ->
                 loaded.closed()
                     .also { repository.updateAuction(it) }
