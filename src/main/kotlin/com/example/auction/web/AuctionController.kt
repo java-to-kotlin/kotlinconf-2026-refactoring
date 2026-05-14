@@ -36,7 +36,7 @@ class AuctionController(
         @RequestParam count: Int = 25,
         @RequestParam after: AuctionId = AuctionId.NONE
     ): List<AuctionSummary> {
-        return auctionService.listAuctions(count, after)
+        return auctionService.listAuctions(count, after).orThrow()
     }
     
     @PostMapping(

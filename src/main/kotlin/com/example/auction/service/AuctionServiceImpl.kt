@@ -18,7 +18,6 @@ import dev.forkhandles.result4k.begin
 import dev.forkhandles.result4k.filterNotNull
 import dev.forkhandles.result4k.flatMap
 import dev.forkhandles.result4k.map
-import dev.forkhandles.result4k.orThrow
 import dev.forkhandles.result4k.peek
 import dev.forkhandles.result4k.rejectIf
 import org.springframework.dao.ConcurrencyFailureException
@@ -53,14 +52,13 @@ class AuctionServiceImpl(
     private val piiVault: UserIdValidator
 ) : AuctionService {
     @ApiTransaction
-    override fun listAuctions(count: Int, after: AuctionId): List<AuctionSummary> =
+    override fun listAuctions(count: Int, after: AuctionId): Fallible<List<AuctionSummary>> =
         begin
             .checkCount(count)
             .map {
                 repository.listOpenAuctions(count, after)
                     .map { it.summarise() }
             }
-            .orThrow()
     
     @ApiTransaction
     override fun createAuction(rq: CreateAuctionRequest): AuctionId {

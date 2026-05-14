@@ -52,7 +52,7 @@ abstract class DomainModelOnlyTesting : AuctionTesting {
         service.closeAuction(auction).orThrow()
     
     override fun UserId.listAuctions(count: Int?, after: AuctionId?): List<AuctionSummary> =
-        service.listAuctions(count ?: 25, after ?: AuctionId.NONE)
+        service.listAuctions(count ?: 25, after ?: AuctionId.NONE).orThrow()
     
     override fun settlementOf(auction: AuctionId): SettlementInstruction {
         settlementTask.requestSettlements()
