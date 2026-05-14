@@ -12,7 +12,6 @@ import com.example.auction.model.ReverseAuction
 import com.example.auction.model.VickreyAuction
 import com.example.auction.repository.AuctionRepository
 import com.example.pii.UserIdValidator
-import dev.forkhandles.result4k.Result
 import dev.forkhandles.result4k.asFailure
 import dev.forkhandles.result4k.asSuccess
 import dev.forkhandles.result4k.begin
@@ -55,7 +54,10 @@ class AuctionServiceImpl(
 ) : AuctionService {
     @ApiTransaction
     override fun listAuctions(count: Int, after: AuctionId): List<AuctionSummary> {
-        checkCount(count).orThrow()
+        begin
+            .checkCount(count)
+            .orThrow()
+        
         return repository.listOpenAuctions(count, after)
             .map { it.summarise() }
     }
@@ -171,9 +173,8 @@ class AuctionServiceImpl(
             .filterNotNull { NotFound("no auction found with id $auctionId") }
 }
 
-private fun checkCount(count: Int): Result<Unit, BadRequest> =
-    begin
-        .rejectIf(count <= 0) { BadRequest("count must greater than zero") }
+private fun <T> Fallible<T>.checkCount(count: Int) =
+    rejectIf(count <= 0) { BadRequest("count must greater than zero") }
 
 private fun checkPositiveAmount(amount: MonetaryAmount, description: String) {
     if (amount < ZERO) {
