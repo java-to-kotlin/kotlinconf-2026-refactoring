@@ -12,12 +12,14 @@ import com.example.auction.model.ReverseAuction
 import com.example.auction.model.VickreyAuction
 import com.example.auction.repository.AuctionRepository
 import com.example.pii.UserIdValidator
+import dev.forkhandles.result4k.Result
 import dev.forkhandles.result4k.asFailure
 import dev.forkhandles.result4k.asSuccess
 import dev.forkhandles.result4k.begin
 import dev.forkhandles.result4k.filterNotNull
 import dev.forkhandles.result4k.flatMap
 import dev.forkhandles.result4k.map
+import dev.forkhandles.result4k.orThrow
 import dev.forkhandles.result4k.peek
 import dev.forkhandles.result4k.rejectIf
 import org.springframework.dao.ConcurrencyFailureException
@@ -53,7 +55,7 @@ class AuctionServiceImpl(
 ) : AuctionService {
     @ApiTransaction
     override fun listAuctions(count: Int, after: AuctionId): List<AuctionSummary> {
-        checkCount(count)
+        checkCount(count).orThrow()
         return repository.listOpenAuctions(count, after)
             .map { it.summarise() }
     }
@@ -169,11 +171,9 @@ class AuctionServiceImpl(
             .filterNotNull { NotFound("no auction found with id $auctionId") }
 }
 
-private fun checkCount(count: Int) {
-    if (count <= 0) {
-        throw BadRequest("count must greater than zero")
-    }
-}
+private fun checkCount(count: Int): Result<Unit, BadRequest> =
+    begin
+        .rejectIf(count <= 0) { BadRequest("count must greater than zero") }
 
 private fun checkPositiveAmount(amount: MonetaryAmount, description: String) {
     if (amount < ZERO) {
