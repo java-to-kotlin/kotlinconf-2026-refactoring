@@ -53,14 +53,14 @@ class AuctionServiceImpl(
     private val piiVault: UserIdValidator
 ) : AuctionService {
     @ApiTransaction
-    override fun listAuctions(count: Int, after: AuctionId): List<AuctionSummary> {
+    override fun listAuctions(count: Int, after: AuctionId): List<AuctionSummary> =
         begin
             .checkCount(count)
+            .map {
+                repository.listOpenAuctions(count, after)
+                    .map { it.summarise() }
+            }
             .orThrow()
-        
-        return repository.listOpenAuctions(count, after)
-            .map { it.summarise() }
-    }
     
     @ApiTransaction
     override fun createAuction(rq: CreateAuctionRequest): AuctionId {
