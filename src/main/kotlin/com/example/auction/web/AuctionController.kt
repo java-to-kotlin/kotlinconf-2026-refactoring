@@ -46,7 +46,7 @@ class AuctionController(
     @ResponseStatus(HttpStatus.CREATED)
     @ResponseBody
     fun createAuction(@RequestBody rq: CreateAuctionRequest): CreateAuctionResponse {
-        val newId = auctionService.createAuction(rq)
+        val newId = auctionService.createAuction(rq).orThrow()
         return CreateAuctionResponse(newId)
     }
     

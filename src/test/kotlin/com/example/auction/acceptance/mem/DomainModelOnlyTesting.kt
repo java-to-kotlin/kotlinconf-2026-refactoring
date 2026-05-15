@@ -42,7 +42,7 @@ abstract class DomainModelOnlyTesting : AuctionTesting {
     }
     
     override fun createAuction(rq: CreateAuctionRequest): AuctionId =
-        service.createAuction(rq)
+        service.createAuction(rq).orThrow()
     
     override fun UserId.bid(auction: AuctionId, amount: Money) {
         service.placeBid(BidRequest(this, amount), auction).orThrow()

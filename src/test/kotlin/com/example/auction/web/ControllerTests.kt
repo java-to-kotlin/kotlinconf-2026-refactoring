@@ -14,6 +14,7 @@ import com.example.auction.web.ControllerTests.Config
 import com.example.pii.UserId
 import com.example.pii.UserIdValidator
 import com.fasterxml.jackson.databind.ObjectMapper
+import dev.forkhandles.result4k.orThrow
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
@@ -82,12 +83,12 @@ class ControllerTests {
     private fun createAuction(): AuctionId {
         val existingAuctionId = service.createAuction(
             CreateBlindAuctionRequest(
-                seller = UserId("seller"),
-                description = "example",
-                reserve = 10.EUR,
-                commission = MonetaryAmount("0.1")
-            )
-        )
+                    seller = UserId("seller"),
+                    description = "example",
+                    reserve = 10.EUR,
+                    commission = MonetaryAmount("0.1")
+                )
+        ).orThrow()
         
         // Check that it's possible to bid in the auction
         this.mockMvc.perform(

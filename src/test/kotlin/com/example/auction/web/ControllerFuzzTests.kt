@@ -94,8 +94,8 @@ class DummyAuctionService : AuctionService {
     override fun listAuctions(count: Int, after: AuctionId): Fallible<List<AuctionSummary>> =
         emptyList<AuctionSummary>().asSuccess()
     
-    override fun createAuction(rq: CreateAuctionRequest): AuctionId =
-        AuctionId(1)
+    override fun createAuction(rq: CreateAuctionRequest): Fallible<AuctionId> =
+        AuctionId(1).asSuccess()
     
     override fun placeBid(bid: BidRequest, auctionId: AuctionId): Fallible<Unit> =
         Unit.asSuccess()

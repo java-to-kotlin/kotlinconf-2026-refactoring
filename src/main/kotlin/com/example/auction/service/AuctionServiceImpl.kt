@@ -61,15 +61,14 @@ class AuctionServiceImpl(
             }
     
     @ApiTransaction
-    override fun createAuction(rq: CreateAuctionRequest): AuctionId {
-        if (!piiVault.isValid(rq.seller)) {
-            throw BadRequest("invalid user id ${rq.seller}")
-        }
-        
-        val auction = newAuction(rq)
-        repository.addAuction(auction)
-        return auction.id
-    }
+    override fun createAuction(rq: CreateAuctionRequest): Fallible<AuctionId> =
+        begin
+            .rejectIf(!piiVault.isValid(rq.seller)) {
+                BadRequest("invalid user id ${rq.seller}")
+            }
+            .flatMap { newAuction(rq) }
+            .peek { repository.addAuction(it) }
+            .map { it.id }
     
     private fun newAuction(rq: CreateAuctionRequest) = when (rq) {
         is CreateBlindAuctionRequest -> newAuction(rq)
@@ -77,55 +76,57 @@ class AuctionServiceImpl(
         is CreateReverseAuctionRequest -> newAuction(rq)
     }
     
-    private fun newAuction(rq: CreateBlindAuctionRequest): Auction {
-        checkPositiveAmount(rq.reserve.amount, "reserve")
-        checkWholeMinorUnits(rq.reserve, "reserve")
-        checkPositiveAmount(rq.commission, "commission")
-        
-        return BlindAuction(
-            id = AuctionId.mint(),
-            seller = rq.seller,
-            description = rq.description,
-            currency = rq.reserve.currency,
-            reserve = rq.reserve.amount,
-            commission = rq.commission,
-        )
-    }
+    private fun newAuction(rq: CreateBlindAuctionRequest): Fallible<OpenAuction> =
+        begin
+            .checkPositiveAmount(rq.reserve.amount, "reserve")
+            .checkWholeMinorUnits(rq.reserve, "reserve")
+            .checkPositiveAmount(rq.commission, "commission")
+            .map {
+                BlindAuction(
+                    id = AuctionId.mint(),
+                    seller = rq.seller,
+                    description = rq.description,
+                    currency = rq.reserve.currency,
+                    reserve = rq.reserve.amount,
+                    commission = rq.commission,
+                )
+            }
     
-    private fun newAuction(rq: CreateVickreyAuctionRequest): Auction {
-        checkPositiveAmount(rq.reserve.amount, "reserve")
-        checkWholeMinorUnits(rq.reserve, "reserve")
-        checkPositiveAmount(rq.commission, "commission")
-        
-        return VickreyAuction(
-            id = AuctionId.mint(),
-            seller = rq.seller,
-            description = rq.description,
-            currency = rq.reserve.currency,
-            reserve = rq.reserve.amount,
-            commission = rq.commission,
-        )
-    }
+    private fun newAuction(rq: CreateVickreyAuctionRequest): Fallible<OpenAuction> =
+        begin
+            .checkPositiveAmount(rq.reserve.amount, "reserve")
+            .checkWholeMinorUnits(rq.reserve, "reserve")
+            .checkPositiveAmount(rq.commission, "commission")
+            .map {
+                VickreyAuction(
+                    id = AuctionId.mint(),
+                    seller = rq.seller,
+                    description = rq.description,
+                    currency = rq.reserve.currency,
+                    reserve = rq.reserve.amount,
+                    commission = rq.commission,
+                )
+            }
     
-    private fun newAuction(rq: CreateReverseAuctionRequest): Auction {
-        checkPositiveAmount(rq.reserve.amount, "reserve")
-        checkWholeMinorUnits(rq.reserve, "reserve")
-        checkPositiveAmount(rq.chargePerBid.amount, "charge per bid")
-        
-        if (rq.reserve.currency != rq.chargePerBid.currency) {
-            throw BadRequest("reserve and charge-per-bid must have same currency")
-        }
-        
-        return ReverseAuction(
-            id = AuctionId.mint(),
-            seller = rq.seller,
-            description = rq.description,
-            currency = rq.reserve.currency,
-            reserve = rq.reserve.amount,
-            commission = ZERO,
-            chargePerBid = rq.chargePerBid.amount,
-        )
-    }
+    private fun newAuction(rq: CreateReverseAuctionRequest): Fallible<OpenAuction> =
+        begin
+            .checkPositiveAmount(rq.reserve.amount, "reserve")
+            .checkWholeMinorUnits(rq.reserve, "reserve")
+            .checkPositiveAmount(rq.chargePerBid.amount, "charge per bid")
+            .rejectIf(rq.reserve.currency != rq.chargePerBid.currency) {
+                BadRequest("reserve and charge-per-bid must have same currency")
+            }
+            .map {
+                ReverseAuction(
+                    id = AuctionId.mint(),
+                    seller = rq.seller,
+                    description = rq.description,
+                    currency = rq.reserve.currency,
+                    reserve = rq.reserve.amount,
+                    commission = ZERO,
+                    chargePerBid = rq.chargePerBid.amount,
+                )
+            }
     
     @ApiTransaction
     override fun placeBid(bid: BidRequest, auctionId: AuctionId): Fallible<Unit> =
@@ -174,17 +175,13 @@ class AuctionServiceImpl(
 private fun <T> Fallible<T>.checkCount(count: Int) =
     rejectIf(count <= 0) { BadRequest("count must greater than zero") }
 
-private fun checkPositiveAmount(amount: MonetaryAmount, description: String) {
-    if (amount < ZERO) {
-        throw BadRequest("$description amount cannot be negative")
-    }
-}
+private fun <T> Fallible<T>.checkPositiveAmount(amount: MonetaryAmount, description: String): Fallible<T> =
+    rejectIf(amount < ZERO) { BadRequest("$description amount cannot be negative") }
 
-private fun checkWholeMinorUnits(money: Money, description: String) {
-    if (money.amount != money.amount.withScale(money.currency.defaultFractionDigits, DOWN)) {
-        throw BadRequest("$description cannot have fractional minor currency units")
+private fun <T> Fallible<T>.checkWholeMinorUnits(money: Money, description: String): Fallible<T> =
+    rejectIf(money.amount != money.amount.withScale(money.currency.defaultFractionDigits, DOWN)) {
+        BadRequest("$description cannot have fractional minor currency units")
     }
-}
 
 
 fun Auction.summarise() = AuctionSummary(

@@ -13,18 +13,16 @@ fun ReverseAuction(
     reserve: MonetaryAmount = ZERO,
     commission: MonetaryAmount = ZERO,
     chargePerBid: MonetaryAmount = ZERO
-): Auction {
-    return newAuction(
-        rules = Reverse,
-        id = id,
-        seller = seller,
-        description = description,
-        currency = currency,
-        reserve = reserve,
-        commission = commission,
-        chargePerBid = chargePerBid
-    )
-}
+) = newAuction(
+    rules = Reverse,
+    id = id,
+    seller = seller,
+    description = description,
+    currency = currency,
+    reserve = reserve,
+    commission = commission,
+    chargePerBid = chargePerBid
+)
 
 
 fun reverseAuctionWinner(auction: Auction): AuctionWinner? {
