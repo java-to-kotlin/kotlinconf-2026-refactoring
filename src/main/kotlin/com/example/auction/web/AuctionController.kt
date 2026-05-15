@@ -7,6 +7,7 @@ import com.example.auction.service.AuctionSummary
 import com.example.auction.service.BidRequest
 import com.example.auction.service.CreateAuctionRequest
 import com.example.auction.service.CreateAuctionResponse
+import dev.forkhandles.result4k.map
 import dev.forkhandles.result4k.orThrow
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -46,8 +47,9 @@ class AuctionController(
     @ResponseStatus(HttpStatus.CREATED)
     @ResponseBody
     fun createAuction(@RequestBody rq: CreateAuctionRequest): CreateAuctionResponse {
-        val newId = auctionService.createAuction(rq).orThrow()
-        return CreateAuctionResponse(newId)
+        return auctionService.createAuction(rq)
+            .map { newId -> CreateAuctionResponse(newId) }
+            .orThrow()
     }
     
     @PostMapping(
