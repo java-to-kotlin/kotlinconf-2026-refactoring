@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+if which grealpath > /dev/null
+then
+  realpath=grealpath
+else
+  realpath=realpath
+fi
+
+base_dir="$($realpath "$(dirname $0)")"
+branch=${1:-spawn-points}
+
+working_dir="$base_dir/build/testing-spawn-points"
+cached_dir="$base_dir/build/testing-spawn-points-cache"
+deliberate_failures_dir="$base_dir/deliberate-failures"
+
+rm -rf "$working_dir"
+mkdir -p "$working_dir"
+git worktree prune && git worktree add --force --detach "$working_dir" > /dev/null
+mkdir -p "$cached_dir"
+
+cd "$working_dir"
+
+result=0
+
+for sha in $(git log --topo-order --format=format:%H "main..$branch")
+do
+  cached="$cached_dir/$sha"
+
+  if [ -f "$cached" ]; then
+    echo "$sha CACHED"
+  elif [ -f "$deliberate_failures_dir/$sha" ]; then
+    echo "$sha DELIBERATE FAILURE"
+  else
+    git checkout --detach "$sha" > /dev/null 2>&1
+
+    if "$base_dir"/gradlew clean test --info --no-parallel
+    then
+      echo "$sha PASS"
+      touch "$cached"
+    else
+      echo "$sha FAIL"
+      result=1
+    fi
+  fi
+done
+
+echo
+if [ $result != 0 ]
+then
+  echo '*** FAILED ***'
+else
+  echo '*** PASSED ***'
+fi
+
+exit $result
